@@ -82,6 +82,11 @@ function checkWrite({ agent, rel, content, exists }) {
   if (isSub && (lower === '.vision-quest/config.json' || lower.startsWith('.vision-quest/activity.jsonl') || lower === '.vision-quest/roster.json')) {
     return 'Agents may not change Vision Quest settings or the activity log.';
   }
+
+  // 7. The engineering standards belong to the project's people, not to the agents held to them.
+  if (isSub && lower === '.vision-quest/standards.md') {
+    return 'Agents may not change the engineering standards in .vision-quest/standards.md. Propose the change to the user instead.';
+  }
   return null;
 }
 

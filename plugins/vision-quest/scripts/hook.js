@@ -18,6 +18,7 @@ const KEEP_LOG_LINES = 1500;
 const DEFAULT_CONFIG = {
   autoInit: true,
   autoAssemble: true,
+  approvePlan: true,
   logMainSession: true,
   guard: { enabled: true, extraBlockedPatterns: [] },
 };
@@ -161,13 +162,16 @@ function copyIfChanged(src, dest) {
 function setupProject(projectDir) {
   const vqDir = vqDirOf(projectDir);
   const fresh = !fs.existsSync(vqDir);
-  for (const d of ['', 'findings', 'reviews', 'reports']) fs.mkdirSync(path.join(vqDir, d), { recursive: true });
+  for (const d of ['', 'findings', 'reviews', 'reports', 'adr']) fs.mkdirSync(path.join(vqDir, d), { recursive: true });
   const cfgFile = path.join(vqDir, 'config.json');
   if (!fs.existsSync(cfgFile)) S.writeJson(cfgFile, DEFAULT_CONFIG);
   const gi = path.join(vqDir, '.gitignore');
   if (!fs.existsSync(gi)) fs.writeFileSync(gi, VQ_GITIGNORE);
   const mf = path.join(vqDir, 'mission.json');
   if (!fs.existsSync(mf)) S.writeJson(mf, { goal: '', phase: 'idle', round: 0, status: 'idle' });
+  // The project's engineering standards: copied once, then owned (and editable) by the project.
+  const std = path.join(vqDir, 'standards.md');
+  if (!fs.existsSync(std)) copyIfChanged(path.join(PLUGIN_ROOT, 'templates', 'standards.md'), std);
 
   // Self-contained dashboard + helpers, refreshed every session so they follow plugin updates.
   copyIfChanged(path.join(PLUGIN_ROOT, 'scripts', 'dashboard.js'), path.join(vqDir, 'dashboard.js'));
@@ -201,13 +205,14 @@ function onSessionStart(input) {
     `Vision Quest agent team is active in this project${fresh ? ' (just set up .vision-quest/)' : ''}: ${team}.`,
     'Plugin agents are dispatched with subagent_type "vision-quest:<name>" (jarvis, vision, friday, loki, u, dum-e, edith, ultron)' +
       (extra.length ? `; extra team members (use them by their plain name): ${extra.map((a) => a.name).join(', ')}.` : '.'),
-    'Commands: /vision-quest:assemble <goal> (full pipeline), /vision-quest:hunt [path] (red-team existing code), /vision-quest:status, /vision-quest:new-agent.',
+    'Commands: /vision-quest:assemble <goal> (full professional pipeline: research, architecture, threat model, UX design, spec gate, platform, build, QA, review, red team, release readiness), /vision-quest:hunt [path] (red-team existing code), /vision-quest:status, /vision-quest:new-agent.',
   ];
   if (cfg.autoAssemble !== false) {
     lines.push(
       'When the user asks to start a new project or build a substantial feature, run it as a Vision Quest mission by invoking the vision-quest:assemble command with their goal (say "Assembling the team" first). For questions, small edits and quick fixes, work normally without the team unless the user asks for it.'
     );
   }
+  lines.push('Every agent works to the engineering standards in .vision-quest/standards.md: deployable, production-grade software, never demo or college-project quality.');
   lines.push('Jarvis\'s guard hook confines Ultron to .vision-quest/findings/, Edith to .vision-quest/reviews/, U to test files, and lets only Ultron mark findings verified.');
   output({ hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: lines.join('\n') } });
 }
@@ -222,7 +227,7 @@ function onPrompt(input) {
   const arg = clip(m[2], 300);
   if (kind === 'assemble' && !arg) return; // the command will ask for a goal
   const goal = kind === 'hunt' ? `Hunt: ${arg || 'whole project'}` : arg;
-  updateMission(vqDir, { goal, phase: kind === 'hunt' ? 'red-team' : 'plan', round: 0, status: 'active', verdict: null, startedAt: nowIso() });
+  updateMission(vqDir, { goal, phase: kind === 'hunt' ? 'red-team' : 'research', round: 0, status: 'active', verdict: null, startedAt: nowIso() });
   log(vqDir, { agent: 'jarvis', event: 'mission', summary: `Mission started: ${goal}` });
 }
 
@@ -234,17 +239,43 @@ function inferPhase(vqDir, agent, description) {
   let phase = null;
   let nextRound = round;
   switch (agent) {
-    case 'vision': phase = round > 0 ? 'rebuild' : 'plan'; break;
-    case 'dum-e': phase = 'setup'; break;
+    case 'vision':
+      if (round > 0) phase = 'rebuild';
+      else if (/research|discover/i.test(desc)) phase = 'research';
+      else if (['spec-review', 'threat-model', 'design'].includes(m.phase) && !/architect|plan/i.test(desc)) phase = 'spec-review';
+      else phase = 'plan';
+      break;
+    case 'dum-e':
+      if (/deploy/i.test(desc)) phase = 'deploy';
+      else if (/release/i.test(desc)) phase = 'release';
+      else if (round > 0) phase = 'fix';
+      else phase = 'setup';
+      break;
     case 'friday': phase = round > 0 ? 'fix' : 'build'; break;
-    case 'u': phase = round > 0 ? 'regression' : 'test'; break;
-    case 'edith': phase = 'review'; break;
-    case 'loki': phase = ['idle', 'plan', 'design', 'setup'].includes(m.phase) ? 'design' : round > 0 ? 'fix' : 'review'; break;
+    case 'u': phase = round > 0 ? 'regression' : /\bqa\b|full|load|perf/i.test(desc) ? 'qa' : 'test'; break;
+    case 'edith':
+      if (/spec/i.test(desc)) phase = 'spec-review';
+      else if (/readiness|prr/i.test(desc)) phase = 'release';
+      else phase = 'review';
+      break;
+    case 'loki':
+      if (['idle', 'research', 'plan', 'threat-model', 'design'].includes(m.phase)) phase = 'design';
+      else if (m.phase === 'spec-review') phase = 'spec-review';
+      else if (round > 0) phase = 'fix';
+      else if (/polish|review/i.test(desc)) phase = 'review';
+      else phase = 'build';
+      break;
     case 'ultron':
-      if (/verif/i.test(desc)) phase = 'verify';
+      if (/pre.?mortem|spec/i.test(desc)) phase = 'spec-review';
+      else if (/verif/i.test(desc)) phase = 'verify';
       else { phase = 'red-team'; nextRound = round + 1; }
       break;
-    case 'jarvis': phase = /sign.?off|final|go\s*\/\s*no.?go|verdict/i.test(desc) ? 'sign-off' : 'fix'; break;
+    case 'jarvis':
+      if (/sign.?off|final|go\s*\/\s*no.?go|verdict/i.test(desc)) phase = 'sign-off';
+      else if (/threat/i.test(desc)) phase = 'threat-model';
+      else if (round > 0 || /fix|ULT-/i.test(desc)) phase = 'fix';
+      else phase = 'build';
+      break;
     default: return;
   }
   if (phase !== m.phase || nextRound !== round) {

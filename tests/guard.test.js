@@ -53,6 +53,20 @@ test('subagents cannot touch team controls; normal agents can write code', () =>
   assert.equal(w('karen', 'docs/copy.md'), null);
 });
 
+test('standards are read-only for agents; spec documents and QA reports have owners', () => {
+  assert.match(w('vision', '.vision-quest/standards.md'), /standards/);
+  assert.match(w('jarvis', '.vision-quest/standards.md'), /standards/);
+  assert.equal(w('main', '.vision-quest/standards.md'), null);
+  assert.equal(w('vision', '.vision-quest/research.md'), null);
+  assert.equal(w('vision', '.vision-quest/adr/ADR-001-database.md'), null);
+  assert.equal(w('jarvis', '.vision-quest/threat-model.md'), null);
+  assert.equal(w('u', '.vision-quest/reports/QA-001.md'), null);
+  assert.equal(w('edith', '.vision-quest/reviews/SPEC-001.md'), null);
+  assert.equal(w('edith', '.vision-quest/reviews/PRR-001.md'), null);
+  assert.match(w('edith', '.vision-quest/plan.md'), /Edith/);
+  assert.match(w('ultron', '.vision-quest/research.md'), /Ultron/);
+});
+
 test('catastrophic commands are blocked', () => {
   const bad = [
     'rm -rf /',

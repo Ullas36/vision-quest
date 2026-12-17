@@ -2,7 +2,7 @@
   "name": "vision-quest-panel",
   "displayName": "Vision Quest Panel",
   "description": "Live side panel for the Vision Quest agent team in Claude Code: who is working, the mission phase, Ultron's findings board and an activity feed.",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "publisher": "ullas36",
   "license": "MIT",
   "icon": "media/icon.png",

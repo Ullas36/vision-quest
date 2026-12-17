@@ -47,7 +47,7 @@ function parseFrontmatter(text) {
   return out;
 }
 
-/** Parses `<!-- vision-quest: emoji=💎 role="Architect & Planner" order=2 -->`. Returns null if absent. */
+/** Parses `<!-- vision-quest: emoji=💎 role="Research & Architecture" order=2 -->`. Returns null if absent. */
 function parseMarker(text) {
   const m = /<!--\s*vision-quest:([\s\S]*?)-->/.exec(text || '');
   if (!m) return null;
@@ -265,13 +265,13 @@ function loadState(projectDir, opts = {}) {
 /** Fallback roster when roster.json is missing (e.g. panel opened before the first session). */
 function defaultRoster() {
   const meta = {
-    jarvis: ['🛡️', 'Security & Command'],
-    vision: ['💎', 'Architect & Planner'],
-    friday: ['⚡', 'Lead Developer'],
-    loki: ['🎭', 'UI/UX & Motion'],
-    u: ['🦾', 'Test Engineer'],
-    'dum-e': ['🤖', 'Helper & Ops'],
-    edith: ['👓', 'Code Reviewer'],
+    jarvis: ['🛡️', 'Security & Release'],
+    vision: ['💎', 'Research & Architecture'],
+    friday: ['⚡', 'Lead Engineer'],
+    loki: ['🎭', 'UX, UI & Motion'],
+    u: ['🦾', 'QA & Test'],
+    'dum-e': ['🤖', 'Platform & Release'],
+    edith: ['👓', 'Principal Reviewer'],
     ultron: ['🔴', 'Red Team'],
   };
   return CORE_ORDER.map((name, i) => ({

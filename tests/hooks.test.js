@@ -73,11 +73,26 @@ test('full mission flow: prompt, dispatches, guard, findings, verdict', () => {
   run('prompt', { cwd: dir, prompt: '/vision-quest:assemble build a todo API with auth' });
   assert.equal(mission().goal, 'build a todo API with auth');
   assert.equal(mission().status, 'active');
-  assert.equal(mission().phase, 'plan');
+  assert.equal(mission().phase, 'research');
+  assert.ok(fs.existsSync(path.join(vq, 'standards.md')));
+  assert.ok(fs.existsSync(path.join(vq, 'adr')));
 
   const dispatch = (type, description) => run('pre-tool', { cwd: dir, tool_name: 'Agent', tool_input: { subagent_type: type, description, prompt: '...' } });
-  dispatch('vision-quest:vision', 'Plan the todo API');
-  dispatch('vision-quest:friday', 'Implement T2-T5');
+  dispatch('vision-quest:vision', 'Research pass for the todo API');
+  assert.equal(mission().phase, 'research');
+  dispatch('vision-quest:vision', 'Architecture and plan');
+  assert.equal(mission().phase, 'plan');
+  dispatch('vision-quest:jarvis', 'Threat model');
+  assert.equal(mission().phase, 'threat-model');
+  dispatch('vision-quest:loki', 'Design pass');
+  assert.equal(mission().phase, 'design');
+  dispatch('vision-quest:edith', 'Spec review');
+  dispatch('vision-quest:ultron', 'Pre-mortem of the spec');
+  assert.equal(mission().phase, 'spec-review');
+  assert.equal(mission().round, 0);
+  dispatch('vision-quest:dum-e', 'Platform pass');
+  assert.equal(mission().phase, 'setup');
+  dispatch('vision-quest:friday', 'Implement M1 tasks T2-T5');
   assert.equal(mission().phase, 'build');
   dispatch('vision-quest:ultron', 'Red-team round 1');
   assert.equal(mission().phase, 'red-team');
@@ -106,6 +121,12 @@ test('full mission flow: prompt, dispatches, guard, findings, verdict', () => {
   const rm = run('pre-tool', { cwd: dir, tool_name: 'Bash', tool_input: { command: 'rm -rf /' } });
   assert.equal(rm.hookSpecificOutput.permissionDecision, 'deny');
 
+  dispatch('vision-quest:u', 'Regression tests for ULT-001');
+  assert.equal(mission().phase, 'regression');
+  dispatch('vision-quest:edith', 'Production readiness review');
+  assert.equal(mission().phase, 'release');
+  dispatch('vision-quest:dum-e', 'Release pass: version, changelog, runbook');
+  assert.equal(mission().phase, 'release');
   dispatch('vision-quest:jarvis', 'Final sign-off and GO/NO-GO');
   assert.equal(mission().phase, 'sign-off');
   const report = path.join(vq, 'reports', 'REPORT-2026-12-17-todo.md');

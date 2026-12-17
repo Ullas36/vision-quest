@@ -23,7 +23,7 @@
 .vq-lab .lab-verdict.go { background: var(--lab-go); color: #08210f; }
 .vq-lab .lab-verdict.nogo { background: var(--lab-nogo); color: #fff; }
 
-.vq-lab .lab-progress { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
+.vq-lab .lab-progress { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; }
 .vq-lab .seg { height: 4px; border-radius: 2px; background: var(--lab-border); transition: background-color 0.4s; }
 .vq-lab .seg.past { background: var(--lab-go); }
 .vq-lab .seg.current { background: var(--lab-now); }

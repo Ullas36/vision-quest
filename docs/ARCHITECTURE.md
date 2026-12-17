@@ -29,9 +29,9 @@ Windows, macOS and Linux. A hook never fails the session: errors are swallowed (
 
 | Event | What it does |
 |---|---|
-| `SessionStart` | Skips the home folder, drive roots, `VISION_QUEST_DISABLE=1` and `autoInit: false`. Otherwise creates `.vision-quest/` (config, mission, findings/reviews/reports folders, `.gitignore`), copies the dashboard in, rebuilds `roster.json` from all agent folders, and tells Claude the team exists. |
+| `SessionStart` | Skips the home folder, drive roots, `VISION_QUEST_DISABLE=1` and `autoInit: false`. Otherwise creates `.vision-quest/` (config, mission, findings/reviews/reports/adr folders, `.gitignore`, and `standards.md` from the template if the project has none), copies the dashboard in, rebuilds `roster.json` from all agent folders, and tells Claude the team exists. |
 | `UserPromptSubmit` | Sees `/vision-quest:assemble <goal>` or `/vision-quest:hunt` and starts a mission in `mission.json`. |
-| `PreToolUse` (Agent/Task) | Logs the dispatch and advances the mission phase and round from which agent was dispatched. |
+| `PreToolUse` (Agent/Task) | Logs the dispatch and advances the mission phase and round from which agent was dispatched and the pass named in its description (research, plan, threat-model, design, spec-review, setup, build, test, qa, review, red-team, fix/rebuild, regression, verify, release, sign-off, deploy). |
 | `PreToolUse` (Bash, PowerShell, Write, Edit, MultiEdit, NotebookEdit) | **Jarvis's guard** (`scripts/guard.js`): denies the call with a reason if it breaks a rule. |
 | `PostToolUse` | Logs each tool call as the agent's "latest action"; notices new findings, reviews and the final report (and its verdict). |
 | `SubagentStart` / `SubagentStop` | Marks agents working / done, with the last line of their reply. |
@@ -50,6 +50,7 @@ Hook input includes `agent_type` for calls made inside a subagent (for plugin ag
 | Only Ultron can write `status: verified` into a finding | everyone, including the main session |
 | Only Ultron creates new findings; only Edith writes code reviews (Loki may write `reviews/UX-*.md`) | subagents |
 | No changes to `.vision-quest/config.json`, `roster.json`, `activity.jsonl` | subagents |
+| No changes to `.vision-quest/standards.md` (the bar they are held to) | subagents |
 | Catastrophic commands blocked: `rm -r` on `/`, `~`, `.`, `*` or system folders; force-push to `main`/`master`; download piped into a shell; `mkfs`, `format C:`, `diskpart`, `dd` to a disk; fork bombs; recursive delete of a drive root in PowerShell or cmd; plus `extraBlockedPatterns` | everyone |
 
 It is a seatbelt, not a sandbox. Bash can still write files, so Ultron and Edith are also told
@@ -60,11 +61,15 @@ in their prompts never to modify files through the shell. Keep Claude Code's per
 | File | Written by | Read by |
 |---|---|---|
 | `mission.json` | commander, hooks | panel, dashboard |
-| `plan.md` | Vision | everyone |
-| `findings/ULT-###-*.md` | Ultron (new), Jarvis/Vision (`fixed`), Ultron (`verified`/`reopened`) | panel, commander |
-| `reviews/REVIEW-###-*.md` | Edith | Friday, commander |
+| `standards.md` | you (copied from the template once) | everyone |
+| `research.md`, `adr/ADR-###-*.md` | Vision | everyone |
+| `plan.md` | Vision (Jarvis and Loki add their tasks) | everyone |
+| `threat-model.md` | Jarvis | Friday, U, Ultron, Edith |
+| `findings/ULT-###-*.md` | Ultron (new), the owner Jarvis/Vision/Loki/Dum-E (`fixed`), Ultron (`verified`/`reopened`) | panel, commander |
+| `reviews/SPEC-###`, `REVIEW-###`, `PRR-###` | Edith | owners, commander |
 | `design.md` | Loki | Friday, Dum-E, commander |
 | `reviews/UX-###-*.md` | Loki | Friday, commander |
+| `reports/QA-###.md` | U | Edith, Jarvis |
 | `reports/REPORT-*.md` | Jarvis | you |
 | `activity.jsonl` | hooks only | panel, dashboard |
 | `roster.json` | session hook | panel, dashboard |

@@ -1,6 +1,6 @@
 {
   "name": "vision-quest",
-  "version": "0.1.0",
+  "version": "0.4.0",
   "description": "An AI agent team for Claude Code: Jarvis (security & command), Vision (architect), Friday (lead dev), U (tests), Dum-E (ops), Edith (code review) and Ultron (red team). Plans, builds, tests, reviews and attacks your code, in every project.",
   "author": {
     "name": "Ullas36",

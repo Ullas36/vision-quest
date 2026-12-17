@@ -3,7 +3,7 @@
 A live side panel for the [Vision Quest](https://github.com/Ullas36/vision-quest) agent team in Claude Code.
 
 - **Team**: each agent's status (working, done, idle), current task and latest action.
-- **Mission**: goal, phase track (plan → setup → build → test → review → red-team → fix → verify → sign-off), round and the final GO / NO-GO.
+- **Mission**: goal, phase track (research → plan → design → setup → build → test → review → red-team → fix → verify → release → sign-off), round and the final GO / NO-GO.
 - **Ultron's findings**: open, reopened, fixed and verified findings by severity. Click one to open it.
 - **Activity**: every dispatch, handoff, blocked command and verdict, newest first.
 - **Status bar**: who is working right now, and a warning when critical or high findings are open.

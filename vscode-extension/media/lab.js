@@ -24,12 +24,14 @@
     ultron: { x: SLOTS[3], y: BOTTOM, color: '#e5383b', label: 'Ultron', dx: -8 },
   };
   const EMOJI = { jarvis: '🛡️', vision: '💎', loki: '🎭', edith: '👓', 'dum-e': '🤖', friday: '⚡', u: '🦾', ultron: '🔴' };
-  const PHASES = ['plan', 'design', 'setup', 'build', 'test', 'review', 'red-team', 'fix', 'verify', 'sign-off'];
-  const PHASE_ALIAS = { rebuild: 'fix', regression: 'verify' };
+  const PHASES = ['research', 'plan', 'design', 'setup', 'build', 'test', 'review', 'red-team', 'fix', 'verify', 'release', 'sign-off'];
+  const PHASE_ALIAS = { 'threat-model': 'plan', 'spec-review': 'design', qa: 'test', rebuild: 'fix', regression: 'verify', deploy: 'sign-off' };
   const PHASE_TEXT = {
-    idle: 'Standing by', plan: 'Planning', design: 'Designing', setup: 'Setting up', build: 'Building', test: 'Testing',
-    review: 'Reviewing', 'red-team': 'Red team attack', fix: 'Fixing findings', rebuild: 'Rebuilding', regression: 'Regression tests',
-    verify: 'Verifying fixes', 'sign-off': 'Security sign-off',
+    idle: 'Standing by', research: 'Researching', plan: 'Architecture and plan', 'threat-model': 'Threat modelling',
+    design: 'Experience design', 'spec-review': 'Spec review and pre-mortem', setup: 'Platform setup', build: 'Building',
+    test: 'Testing', qa: 'QA and load testing', review: 'Code review', 'red-team': 'Red team attack', fix: 'Fixing findings',
+    rebuild: 'Rebuilding', regression: 'Regression tests', verify: 'Verifying fixes', release: 'Release readiness',
+    'sign-off': 'Release sign-off', deploy: 'Deploying',
   };
   const reduceMotion = () => global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
