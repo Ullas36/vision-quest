@@ -1,0 +1,11 @@
+{
+  "name": "vision-quest",
+  "private": true,
+  "description": "Vision Quest: an AI agent team for Claude Code.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test",
+    "icon": "node scripts/make-icon.js plugins/vision-quest/.claude-plugin/icon.png 256 && node -e \"require('fs').copyFileSync('plugins/vision-quest/.claude-plugin/icon.png','vscode-extension/media/icon.png')\""
+  },
+  "engines": { "node": ">=18" }
+}

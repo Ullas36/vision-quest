@@ -1,0 +1,68 @@
+{
+  "name": "vision-quest-panel",
+  "displayName": "Vision Quest Panel",
+  "description": "Live side panel for the Vision Quest agent team in Claude Code: who is working, the mission phase, Ultron's findings board and an activity feed.",
+  "version": "0.1.0",
+  "publisher": "ullas36",
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Ullas36/vision-quest"
+  },
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": ["Other", "Visualization"],
+  "keywords": ["claude", "claude code", "agents", "ai", "red team", "code review"],
+  "activationEvents": [
+    "onStartupFinished",
+    "workspaceContains:.vision-quest/mission.json"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        { "id": "visionQuest", "title": "Vision Quest", "icon": "media/shield.svg" }
+      ]
+    },
+    "views": {
+      "visionQuest": [
+        { "type": "webview", "id": "visionQuest.team", "name": "Team", "icon": "media/shield.svg" }
+      ]
+    },
+    "commands": [
+      { "command": "visionQuest.showPanel", "title": "Show Team Panel", "category": "Vision Quest", "icon": "$(shield)" },
+      { "command": "visionQuest.refresh", "title": "Refresh", "category": "Vision Quest", "icon": "$(refresh)" },
+      { "command": "visionQuest.openTerminalDashboard", "title": "Open Terminal Dashboard", "category": "Vision Quest", "icon": "$(terminal)" },
+      { "command": "visionQuest.openPlan", "title": "Open Plan", "category": "Vision Quest", "icon": "$(book)" }
+    ],
+    "menus": {
+      "view/title": [
+        { "command": "visionQuest.openPlan", "when": "view == visionQuest.team", "group": "navigation@1" },
+        { "command": "visionQuest.openTerminalDashboard", "when": "view == visionQuest.team", "group": "navigation@2" },
+        { "command": "visionQuest.refresh", "when": "view == visionQuest.team", "group": "navigation@3" }
+      ]
+    },
+    "configuration": {
+      "title": "Vision Quest",
+      "properties": {
+        "visionQuest.autoOpen": {
+          "type": "boolean",
+          "default": true,
+          "description": "Open the Team panel automatically when an agent starts working."
+        },
+        "visionQuest.showStatusBar": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show who is working in the status bar."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "sync": "node scripts/sync-state.js",
+    "check": "node scripts/sync-state.js && node --check extension.js && node --check media/panel.js",
+    "package": "node scripts/sync-state.js && npx --yes @vscode/vsce@3 package --no-dependencies"
+  }
+}

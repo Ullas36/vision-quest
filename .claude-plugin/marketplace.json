@@ -1,0 +1,15 @@
+{
+  "name": "vision-quest",
+  "owner": {
+    "name": "Ullas36",
+    "url": "https://github.com/Ullas36"
+  },
+  "description": "Vision Quest: an AI agent team for Claude Code that plans, builds, tests, reviews and red-teams your code.",
+  "plugins": [
+    {
+      "name": "vision-quest",
+      "source": "./plugins/vision-quest",
+      "description": "Seven specialist agents (Jarvis, Vision, Friday, U, Dum-E, Edith, Ultron), a full build-and-red-team pipeline, a safety guard hook and a live activity log for the VS Code panel."
+    }
+  ]
+}
