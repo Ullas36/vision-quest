@@ -117,7 +117,7 @@ test('full mission flow: prompt, dispatches, guard, findings, verdict', () => {
   assert.equal(st.stats.total, 1);
   assert.equal(st.stats.blocking, 1);
   assert.equal(st.agents.ultron.status, 'done');
-  assert.match(st.agents.ultron.lastAction, /strings/);
+  assert.match(st.agents.ultron.lastAction, /Filed 1 critical/);
   assert.equal(st.agents.jarvis.status, 'working');
   const events = st.feed.map((e) => e.event);
   for (const e of ['mission', 'phase', 'dispatch', 'agent_start', 'blocked', 'finding', 'agent_stop', 'report']) assert.ok(events.includes(e), e);
@@ -139,4 +139,12 @@ test('hooks ignore projects without .vision-quest and bad input', () => {
   assert.equal(rm.hookSpecificOutput.permissionDecision, 'deny');
   const r = spawnSync(process.execPath, [HOOK, 'pre-tool'], { input: 'not json', encoding: 'utf8' });
   assert.equal(r.status, 0);
+});
+
+test('agent summary picks a meaningful line', () => {
+  const { summaryLine } = require('../plugins/vision-quest/scripts/hook.js');
+  assert.equal(summaryLine('Done.\n\nFiles:\n- proofs\\slowbody.js'), 'Done.');
+  assert.equal(summaryLine('I wrote the review.\n\nVerdict: CHANGES REQUESTED\n- src/a.js'), 'Verdict: CHANGES REQUESTED');
+  assert.equal(summaryLine('## Scoreboard: 3 filed (1 critical), 0 verified\n| a | b |'), 'Scoreboard: 3 filed (1 critical), 0 verified');
+  assert.equal(summaryLine(''), '');
 });

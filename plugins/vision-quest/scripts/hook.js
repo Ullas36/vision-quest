@@ -361,8 +361,21 @@ function onSubagentStop(input) {
   if (!fs.existsSync(vqDir) || shouldSkipDir(projectDir)) return;
   const agent = S.agentKey(input.agent_type);
   if (!agent) return;
-  const msg = String(input.last_assistant_message || '').split(/\r?\n/).filter((l) => l.trim()).slice(-1)[0] || '';
-  log(vqDir, { agent, event: 'agent_stop', agentId: input.agent_id || '', summary: clip(msg.replace(/[#*`>]/g, ''), 140) });
+  const msg = summaryLine(input.last_assistant_message);
+  log(vqDir, { agent, event: 'agent_stop', agentId: input.agent_id || '', summary: clip(msg, 140) });
+}
+
+/** Picks the most telling line of an agent's final reply: a verdict or scoreboard, else a real sentence. */
+function summaryLine(text) {
+  const lines = String(text || '')
+    .split(/\r?\n/)
+    .map((l) => l.replace(/^\s*(?:[-*+]|\d+[.)])\s+/, '').replace(/[#*`>_]/g, '').trim())
+    .filter(Boolean);
+  const isJunk = (l) => /^\|/.test(l) || /^-{3,}/.test(l) || /^[\w./\\:-]+\.\w{1,5}$/.test(l);
+  const isNoise = (l) => isJunk(l) || l.split(/\s+/).length < 4;
+  const key = lines.find((l) => /\b(verdict|approved|changes requested|scoreboard|passed|failed|filed|verified|reopened)\b/i.test(l) && !isJunk(l));
+  if (key) return key;
+  return lines.find((l) => !isNoise(l)) || lines[0] || '';
 }
 
 function onStop(input) {
@@ -398,4 +411,4 @@ if (require.main === module) {
   process.exitCode = 0;
 }
 
-module.exports = { HANDLERS, shouldSkipDir, setupProject, inferPhase };
+module.exports = { HANDLERS, shouldSkipDir, setupProject, inferPhase, summaryLine };

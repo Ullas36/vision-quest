@@ -14,8 +14,12 @@ let provider;
 let statusItem;
 let refreshTimer;
 let lastAutoOpenTs = '';
+/** @type {vscode.WebviewPanel | null} */
+let labPanel = null;
+let extensionUri;
 
 function activate(context) {
+  extensionUri = context.extensionUri;
   provider = new TeamViewProvider(context.extensionUri);
   context.subscriptions.push(
     vscode.window.registerWebviewViewProvider(VIEW_ID, provider, { webviewOptions: { retainContextWhenHidden: true } })
@@ -30,6 +34,7 @@ function activate(context) {
     vscode.commands.registerCommand('visionQuest.refresh', () => scheduleRefresh(0)),
     vscode.commands.registerCommand('visionQuest.openTerminalDashboard', openTerminalDashboard),
     vscode.commands.registerCommand('visionQuest.openPlan', () => openProjectFile('plan.md')),
+    vscode.commands.registerCommand('visionQuest.openLab', openLab),
     vscode.workspace.onDidChangeWorkspaceFolders(() => { watchFolders(context); scheduleRefresh(0); }),
     vscode.workspace.onDidChangeConfiguration((e) => { if (e.affectsConfiguration('visionQuest')) scheduleRefresh(0); })
   );
@@ -80,7 +85,40 @@ function refresh() {
   const state = dir ? S.loadState(dir) : null;
   updateStatusBar(state);
   if (provider) provider.post(state);
+  if (labPanel) labPanel.webview.postMessage({ type: 'state', state: state ? serialise(state) : null, now: Date.now() });
   maybeAutoOpen(state);
+}
+
+/** The animated lab: the team at their workstations, in an editor tab. */
+function openLab() {
+  if (labPanel) { labPanel.reveal(); return; }
+  const media = vscode.Uri.joinPath(extensionUri, 'media');
+  labPanel = vscode.window.createWebviewPanel('visionQuest.lab', 'Vision Quest Lab', vscode.ViewColumn.Active, {
+    enableScripts: true,
+    retainContextWhenHidden: true,
+    localResourceRoots: [media],
+  });
+  labPanel.iconPath = vscode.Uri.joinPath(media, 'shield.svg');
+  const wv = labPanel.webview;
+  const nonce = crypto.randomBytes(16).toString('base64');
+  const uri = (f) => wv.asWebviewUri(vscode.Uri.joinPath(media, f));
+  wv.html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${wv.cspSource}; script-src 'nonce-${nonce}';">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="${uri('lab.css')}">
+<title>Vision Quest Lab</title>
+</head>
+<body class="lab-page">
+<div id="lab"></div>
+<script nonce="${nonce}" src="${uri('lab.js')}"></script>
+<script nonce="${nonce}" src="${uri('lab-main.js')}"></script>
+</body>
+</html>`;
+  wv.onDidReceiveMessage((msg) => { if (msg && msg.type === 'ready') scheduleRefresh(0); });
+  labPanel.onDidDispose(() => { labPanel = null; });
 }
 
 function workingAgents(state) {
@@ -182,7 +220,7 @@ class TeamViewProvider {
       const vq = path.join(dir, S.VQ_DIR);
       const file = path.resolve(vq, msg.path);
       if (file.startsWith(vq + path.sep) && fs.existsSync(file)) vscode.window.showTextDocument(vscode.Uri.file(file), { preview: true });
-    } else if (msg.type === 'command' && ['visionQuest.openTerminalDashboard', 'visionQuest.openPlan', 'visionQuest.refresh'].includes(msg.command)) {
+    } else if (msg.type === 'command' && ['visionQuest.openTerminalDashboard', 'visionQuest.openPlan', 'visionQuest.refresh', 'visionQuest.openLab'].includes(msg.command)) {
       vscode.commands.executeCommand(msg.command);
     } else if (msg.type === 'ready') {
       scheduleRefresh(0);

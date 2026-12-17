@@ -161,7 +161,7 @@
     app.appendChild(renderFindings(st));
     app.appendChild(renderFeed(st, now));
     const actions = el('div', 'actions');
-    for (const [cmd, label] of [['visionQuest.openPlan', 'Open plan'], ['visionQuest.openTerminalDashboard', 'Terminal dashboard']]) {
+    for (const [cmd, label] of [['visionQuest.openLab', 'Open lab'], ['visionQuest.openPlan', 'Open plan'], ['visionQuest.openTerminalDashboard', 'Terminal dashboard']]) {
       const b = el('button', 'link', label);
       b.addEventListener('click', () => vscode.postMessage({ type: 'command', command: cmd }));
       actions.appendChild(b);
