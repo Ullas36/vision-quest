@@ -2,7 +2,7 @@
   "name": "vision-quest-panel",
   "displayName": "Vision Quest Panel",
   "description": "Live side panel for the Vision Quest agent team in Claude Code: who is working, the mission phase, Ultron's findings board and an activity feed.",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "publisher": "ullas36",
   "license": "MIT",
   "icon": "media/icon.png",
@@ -71,7 +71,8 @@
   },
   "scripts": {
     "sync": "node scripts/sync-state.js",
-    "check": "node scripts/sync-state.js && node --check extension.js && node --check media/panel.js && node --check media/lab.js && node --check media/lab-main.js",
-    "package": "node scripts/sync-state.js && npx --yes @vscode/vsce@3 package --no-dependencies"
+    "art": "node scripts/build-lab-art.js",
+    "check": "node scripts/sync-state.js && node --check extension.js && node --check media/panel.js && node --check media/lab.js && node --check media/lab-art.js && node --check media/lab-main.js",
+    "package": "node scripts/sync-state.js && node scripts/build-lab-art.js && npx --yes @vscode/vsce@3 package --no-dependencies"
   }
 }

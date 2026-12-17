@@ -113,10 +113,12 @@ function openLab() {
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${wv.cspSource}; script-src 'nonce-${nonce}';">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="stylesheet" href="${uri('lab.css')}">
+<link rel="stylesheet" href="${uri('lab-art.css')}">
 <title>Vision Quest Lab</title>
 </head>
 <body class="lab-page">
 <div id="lab"></div>
+<script nonce="${nonce}" src="${uri('lab-art.js')}"></script>
 <script nonce="${nonce}" src="${uri('lab.js')}"></script>
 <script nonce="${nonce}" src="${uri('lab-main.js')}"></script>
 </body>
@@ -237,6 +239,8 @@ class TeamViewProvider {
     const js = webview.asWebviewUri(vscode.Uri.joinPath(media, 'panel.js'));
     const labCss = webview.asWebviewUri(vscode.Uri.joinPath(media, 'lab.css'));
     const labJs = webview.asWebviewUri(vscode.Uri.joinPath(media, 'lab.js'));
+    const artCss = webview.asWebviewUri(vscode.Uri.joinPath(media, 'lab-art.css'));
+    const artJs = webview.asWebviewUri(vscode.Uri.joinPath(media, 'lab-art.js'));
     return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -245,11 +249,13 @@ class TeamViewProvider {
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="stylesheet" href="${css}">
 <link rel="stylesheet" href="${labCss}">
+<link rel="stylesheet" href="${artCss}">
 <title>Vision Quest</title>
 </head>
 <body>
 <section id="lab-slot" aria-label="Team lab" hidden></section>
 <main id="app"><p class="muted">Loading…</p></main>
+<script nonce="${nonce}" src="${artJs}"></script>
 <script nonce="${nonce}" src="${labJs}"></script>
 <script nonce="${nonce}" src="${js}"></script>
 </body>

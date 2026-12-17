@@ -7,6 +7,7 @@ A live side panel for the [Vision Quest](https://github.com/Ullas36/vision-quest
 - **Ultron's findings**: open, reopened, fixed and verified findings by severity. Click one to open it.
 - **Activity**: every dispatch, handoff, blocked command and verdict, newest first.
 - **Status bar**: who is working right now, and a warning when critical or high findings are open.
+- **Lab**: an animated two-floor cutaway of the team at the top of the panel. Each character is the detailed art from `docs/design/team`; working agents are lit and move, resting ones dim and hold still. After changing that art, run `npm run art` to rebuild `media/lab-art.*`.
 
 The panel opens by itself when an agent starts working (turn off with `visionQuest.autoOpen`).
 
