@@ -11,7 +11,7 @@ const PLUGIN_PREFIX = 'vision-quest:';
 const STALE_MS = 15 * 60 * 1000; // a "working" agent with no event for 15 min is shown idle
 const SEVERITIES = ['critical', 'high', 'medium', 'low'];
 
-const CORE_ORDER = ['jarvis', 'vision', 'friday', 'u', 'dum-e', 'edith', 'ultron'];
+const CORE_ORDER = ['jarvis', 'vision', 'friday', 'loki', 'u', 'dum-e', 'edith', 'ultron'];
 
 function readText(file) {
   try { return fs.readFileSync(file, 'utf8'); } catch { return null; }
@@ -268,6 +268,7 @@ function defaultRoster() {
     jarvis: ['🛡️', 'Security & Command'],
     vision: ['💎', 'Architect & Planner'],
     friday: ['⚡', 'Lead Developer'],
+    loki: ['🎭', 'UI/UX & Motion'],
     u: ['🦾', 'Test Engineer'],
     'dum-e': ['🤖', 'Helper & Ops'],
     edith: ['👓', 'Code Reviewer'],

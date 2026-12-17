@@ -15,7 +15,7 @@ The first word is the agent's name; the rest is its purpose. If either is missin
    - `name`: lowercase-with-dashes.
    - `description`: one or two sentences on **when** the team should use it (Jarvis picks agents by this text). Start with the role, then concrete triggers.
    - `tools`: the minimum it needs. Reviewers and auditors: `Read, Grep, Glob, Bash` plus `Write` only if it writes a report. Builders: add `Edit, Write`. Never include `Agent`.
-   - `color`: one of red, blue, green, yellow, purple, orange, pink, cyan not used by the core team if possible (pink is free).
+   - `color`: one of red, blue, green, yellow, purple, orange, pink, cyan (the core team uses all eight, so sharing one is fine).
    - The `<!-- vision-quest: emoji=... role="..." -->` line: pick a fitting emoji and a 1-3 word role. Keep this line: it is how the panel and the commander find team members.
    - Persona: a short paragraph in the character's voice (inspired by the name, without copying any copyrighted text), then **What you do**, **Output**, and **Rules** sections that are specific to the purpose. Include "End with a short summary of what you did and files changed."
    - If the agent should only write to one folder (like a reviewer), say so in Rules and suggest the user adds a guard rule (see `docs/ADDING_AGENTS.md` in the Vision Quest repo).

@@ -8,14 +8,14 @@ const AGENTS = path.resolve(__dirname, '..', 'plugins', 'vision-quest', 'agents'
 
 test('every core agent has valid frontmatter and a team marker', () => {
   const files = fs.readdirSync(AGENTS).filter((f) => f.endsWith('.md'));
-  assert.equal(files.length, 7);
+  assert.equal(files.length, 8);
   for (const f of files) {
     const text = fs.readFileSync(path.join(AGENTS, f), 'utf8');
     const { data } = S.parseFrontmatter(text);
     assert.equal(data.name, f.replace(/\.md$/, ''), f);
     assert.ok(data.description && data.description.length > 40, `${f} description`);
-    assert.ok(data.tools, `${f} tools`);
-    assert.ok(!/\b(Agent|Task)\b/.test(data.tools), `${f} must not get the Agent tool`);
+    assert.ok(data.tools || /Agent/.test(data.disallowedtools || ''), `${f} tools`);
+    if (data.tools) assert.ok(!/\b(Agent|Task)\b/.test(data.tools), `${f} must not get the Agent tool`);
     assert.ok(S.parseMarker(text), `${f} marker`);
   }
   const roster = S.scanRoster([{ dir: AGENTS, source: 'plugin' }]);

@@ -7,13 +7,14 @@
     ['jarvis', '🛡️', 'Jarvis', 'Security & Command'],
     ['vision', '💎', 'Vision', 'Architect & Planner'],
     ['friday', '⚡', 'Friday', 'Lead Developer'],
+    ['loki', '🎭', 'Loki', 'UI/UX & Motion'],
     ['u', '🦾', 'U', 'Test Engineer'],
     ['dum-e', '🤖', 'Dum-E', 'Helper & Ops'],
     ['edith', '👓', 'Edith', 'Code Reviewer'],
     ['ultron', '🔴', 'Ultron', 'Red Team'],
   ];
 
-  const GOAL = 'Notes API with per-user API keys';
+  const GOAL = 'Notes web app with per-user API keys';
 
   // [seconds to wait before this step, mission patch or null, event or null, finding change or null]
   const SCRIPT = [
@@ -22,6 +23,10 @@
     [1.6, null, { agent: 'vision', event: 'tool', summary: 'Mapping trust boundaries' }],
     [2.2, null, { agent: 'vision', event: 'tool', summary: 'Wrote .vision-quest/plan.md' }],
     [1.2, null, { agent: 'vision', event: 'agent_stop', summary: '6 tasks for Dum-E, Friday and U' }],
+    [0.6, { phase: 'design' }, { agent: 'loki', event: 'dispatch', summary: 'Design the notes page' }],
+    [1.8, null, { agent: 'loki', event: 'tool', summary: 'Sketching the flow: list, create, empty state' }],
+    [1.8, null, { agent: 'loki', event: 'tool', summary: 'Wrote .vision-quest/design.md' }],
+    [1.0, null, { agent: 'loki', event: 'agent_stop', summary: 'Design spec: tokens, 3 states, motion' }],
     [0.6, { phase: 'setup' }, { agent: 'dum-e', event: 'dispatch', summary: 'Scaffold package.json and scripts' }],
     [2.0, null, { agent: 'dum-e', event: 'tool', summary: 'Wrote package.json' }],
     [1.2, null, { agent: 'dum-e', event: 'agent_stop', summary: 'npm test runs' }],
@@ -35,6 +40,10 @@
     [0.6, { phase: 'review' }, { agent: 'edith', event: 'dispatch', summary: 'Review the API' }],
     [2.0, null, { agent: 'edith', event: 'review', summary: 'Review 001: APPROVED' }],
     [1.0, null, { agent: 'edith', event: 'agent_stop', summary: 'APPROVED, 2 nits' }],
+    [0.6, null, { agent: 'loki', event: 'dispatch', summary: 'Polish the notes page' }],
+    [1.8, null, { agent: 'loki', event: 'tool', summary: 'Edited public/styles.css: focus rings, spacing' }],
+    [1.4, null, { agent: 'loki', event: 'review', summary: 'UX-001: contrast and empty state fixed' }],
+    [0.8, null, { agent: 'loki', event: 'agent_stop', summary: 'UI polished, reduced motion respected' }],
     [0.6, { phase: 'red-team', round: 1 }, { agent: 'ultron', event: 'dispatch', summary: 'Red-team round 1' }],
     [1.6, null, { agent: 'ultron', event: 'tool', summary: 'Probing GET /notes/:id' }],
     [1.6, null, { agent: 'ultron', event: 'finding', id: 'ULT-001', status: 'open', summary: 'ULT-001 [high] open: Other users can read a note by ID' }, ['ULT-001', 'Other users can read a note by ID', 'high', 'open', 'jarvis', 'security']],

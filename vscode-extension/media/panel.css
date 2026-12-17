@@ -44,7 +44,8 @@ button { font: inherit; color: inherit; }
 }
 .mission-top { display: flex; justify-content: space-between; align-items: center; gap: var(--vq-gap); }
 .project { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.goal { margin: 6px 0 10px; line-height: 1.4; }
+.goal { margin: 6px 0 2px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.goal.muted { color: var(--vq-muted); }
 .meta { display: flex; gap: 12px; margin-top: 8px; font-size: 11px; color: var(--vq-muted); }
 .badge, .verdict {
   padding: 1px 8px;
@@ -59,53 +60,27 @@ button { font: inherit; color: inherit; }
 .verdict.go { background: var(--vq-green); color: #fff; border: none; }
 .verdict.nogo { background: var(--vq-red); color: #fff; border: none; }
 
-.phases { display: flex; flex-wrap: wrap; gap: 3px; }
-.phase {
-  padding: 2px 6px;
-  border-radius: 3px;
-  font-size: 10px;
-  color: var(--vq-muted);
-  border: 1px solid var(--vq-border);
-}
-.phase.past { color: var(--vq-green); border-color: transparent; }
-.phase.current {
-  color: var(--vscode-button-foreground);
-  background: var(--vscode-button-background);
-  border-color: transparent;
-  font-weight: 600;
-}
 
-/* Agents */
-.agents { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
-.agent {
-  padding: 7px 9px;
-  border: 1px solid var(--vq-border);
-  border-left: 3px solid var(--vq-border);
-  border-radius: var(--vq-radius);
-  background: var(--vq-card);
-}
-.agent.working { border-left-color: var(--vq-yellow); }
-.agent.done { border-left-color: var(--vq-green); }
-.agent-ultron.working { border-left-color: var(--vq-red); }
-.agent-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.emoji { font-size: 18px; width: 22px; text-align: center; }
-.agent-name { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-.role { font-size: 11px; color: var(--vq-muted); }
-.agent-right { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
-.dot { font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--vq-muted); }
-.dot::before { content: '●'; margin-right: 4px; }
+/* Lab widget */
+#lab-slot { margin-top: 10px; }
+#lab-slot[hidden] { display: none; }
+
+/* Agents: compact rows; the lab already shows who is where */
+h2 .count { text-transform: none; letter-spacing: 0; font-weight: 400; }
+.agents { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
+.agent { padding: 4px 6px; border-radius: 4px; border-left: 2px solid transparent; }
+.agent.working { border-left-color: var(--vq-yellow); background: var(--vq-card); }
+.agent-line { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.emoji { flex: none; width: 18px; text-align: center; }
+.agent-name { flex: none; }
+.role { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: var(--vq-muted); }
+.dot { flex: none; font-size: 11px; color: var(--vq-muted); }
+.dot::before { content: '●'; margin-right: 3px; font-size: 9px; }
 .dot.working { color: var(--vq-yellow); }
 .dot.working::before { animation: vq-pulse 1.2s ease-in-out infinite; }
 .dot.done { color: var(--vq-green); }
-.ago { font-size: 10px; color: var(--vq-muted); }
-.task { margin-top: 5px; font-size: 11px; font-style: italic; color: var(--vq-muted); }
-.action {
-  margin-top: 4px;
-  font-size: 12px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
+.ago { flex: none; width: 26px; text-align: right; font-size: 10px; color: var(--vq-muted); }
+.action { margin: 2px 0 0 24px; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @keyframes vq-pulse { 50% { opacity: 0.2; } }
 @media (prefers-reduced-motion: reduce) { .dot.working::before { animation: none; } }
 
@@ -137,6 +112,7 @@ button { font: inherit; color: inherit; }
   border: 1px solid var(--vscode-inputValidation-errorBorder, var(--vq-red));
 }
 .finding {
+  font-size: 12px;
   display: grid;
   grid-template-columns: auto auto minmax(0, 1fr);
   grid-template-areas: 'id sev title' 'status owner owner';

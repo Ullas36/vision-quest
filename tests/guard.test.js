@@ -39,6 +39,9 @@ test('only Ultron files new findings; only Edith writes reviews', () => {
   assert.match(w('friday', '.vision-quest/findings/ULT-009-new.md', 'status: open', false), /Only Ultron files/);
   assert.equal(w('main', '.vision-quest/findings/ULT-009-new.md', 'status: open', false), null);
   assert.match(w('friday', '.vision-quest/reviews/REVIEW-002.md'), /Only Edith/);
+  assert.equal(w('loki', '.vision-quest/reviews/UX-001-dashboard.md'), null);
+  assert.match(w('loki', '.vision-quest/reviews/REVIEW-003.md'), /Only Edith/);
+  assert.equal(w('loki', 'src/styles/app.css'), null);
 });
 
 test('subagents cannot touch team controls; normal agents can write code', () => {

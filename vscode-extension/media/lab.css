@@ -1,150 +1,166 @@
+/* Vision Quest Lab widget. Sized for a sidebar; scales up cleanly. */
 .vq-lab {
-  position: relative;
+  --lab-fg: var(--vscode-foreground, #d7d9ee);
+  --lab-muted: var(--vscode-descriptionForeground, #9096c0);
+  --lab-border: var(--vscode-panel-border, rgba(140, 146, 200, 0.28));
+  --lab-go: #5cc28a;
+  --lab-nogo: #e5383b;
+  --lab-now: #f2c14e;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   width: 100%;
+  color: var(--lab-fg);
   font-family: var(--vscode-font-family, "Segoe UI", system-ui, sans-serif);
+  font-size: var(--vscode-font-size, 13px);
 }
-.vq-lab svg { display: block; width: 100%; height: auto; border-radius: 10px; background: #151832; }
 
-/* HUD */
-.vq-lab .goal { fill: #e4e6f5; font-size: 14px; font-weight: 600; }
-.vq-lab .round { fill: #9aa0c8; font-size: 12px; }
-.vq-lab .rail-line { stroke: #2f3560; stroke-width: 2; }
-.vq-lab .phase circle { fill: #232850; stroke: #474e85; stroke-width: 1.5; }
-.vq-lab .phase text { fill: #6f76a8; font-size: 10px; }
-.vq-lab .phase.past circle { fill: #5cc28a; stroke: #5cc28a; }
-.vq-lab .phase.past text { fill: #8fcfaa; }
-.vq-lab .phase.current circle { fill: #f2c14e; stroke: #fff2c4; r: 7; }
-.vq-lab .phase.current text { fill: #fff2c4; font-weight: 700; font-size: 11px; }
+.vq-lab .lab-head { display: flex; align-items: baseline; gap: 8px; min-height: 20px; }
+.vq-lab .lab-phase { font-weight: 600; }
+.vq-lab .lab-round { color: var(--lab-muted); font-size: 0.9em; }
+.vq-lab .lab-verdict { margin-left: auto; padding: 0 8px; border-radius: 9px; font-size: 0.85em; font-weight: 700; }
+.vq-lab .lab-verdict:empty { display: none; }
+.vq-lab .lab-verdict.go { background: var(--lab-go); color: #08210f; }
+.vq-lab .lab-verdict.nogo { background: var(--lab-nogo); color: #fff; }
 
-/* Plates and lamps */
-.vq-lab .name { fill: #c8cbe6; font-size: 11px; font-weight: 600; }
-.vq-lab .lamp { fill: #4a4f78; }
+.vq-lab .lab-progress { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
+.vq-lab .seg { height: 4px; border-radius: 2px; background: var(--lab-border); transition: background-color 0.4s; }
+.vq-lab .seg.past { background: var(--lab-go); }
+.vq-lab .seg.current { background: var(--lab-now); }
+
+.vq-lab svg { display: block; width: 100%; height: auto; border-radius: 10px; }
+
+/* Who is doing what, as real text */
+.vq-lab .lab-now { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.vq-lab .now-row { display: flex; align-items: baseline; gap: 6px; min-width: 0; line-height: 1.35; }
+.vq-lab .now-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; transform: translateY(-1px); }
+.vq-lab .now-who { flex: none; font-weight: 600; }
+.vq-lab .now-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--lab-muted); }
+.vq-lab .now-row.danger .now-text { color: var(--vscode-errorForeground, #ff8a8a); }
+.vq-lab .now-row.muted .now-text { white-space: normal; }
+
+.vq-lab .lab-guests { display: flex; flex-wrap: wrap; gap: 4px; }
+.vq-lab .guest {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 1px 8px; border: 1px solid var(--lab-border); border-radius: 10px;
+  font-size: 0.9em; color: var(--lab-muted);
+}
+.vq-lab .guest.is-working { color: var(--lab-fg); border-color: var(--lab-now); }
+
+/* Scene: name plates and status lamps */
+.vq-lab .name { fill: #c8cbe6; font-size: 13px; font-weight: 600; }
+.vq-lab .lamp { fill: #4a4f78; transition: fill 0.3s; }
 .vq-lab .is-working .lamp { fill: #f2c14e; }
 .vq-lab .is-done .lamp { fill: #5cc28a; }
 .vq-lab .is-blocked .lamp { fill: #e5383b; }
 
-/* Bubbles */
-.vq-lab .bubble { opacity: 0; transition: opacity 0.3s; }
-.vq-lab .bubble.show { opacity: 1; }
-.vq-lab .bubble-bg { fill: #f4f5fb; }
-.vq-lab .bubble-tail { fill: #f4f5fb; }
-.vq-lab .bubble-text { fill: #1c1f3a; font-size: 11px; }
-.vq-lab .bubble.ok .bubble-bg, .vq-lab .bubble.ok .bubble-tail { fill: #d9f5e4; }
-.vq-lab .bubble.danger .bubble-bg, .vq-lab .bubble.danger .bubble-tail { fill: #ffd9d9; }
-.vq-lab .bubble.danger .bubble-text { fill: #8a1414; }
-
-/* Idle agents are dimmed; working ones are lit */
+/* Idle agents rest in the dark; working ones are lit */
 .vq-lab .agent .who { transition: opacity 0.5s, filter 0.5s; }
-.vq-lab .agent.is-idle .who { opacity: 0.55; filter: saturate(0.55); }
+.vq-lab .agent.is-idle .who { opacity: 0.6; filter: saturate(0.55) brightness(0.9); }
 .vq-lab .agent.is-blocked .who { animation: vq-shake 0.4s 3; }
 
-/* Pivot groups rotate around their own local origin */
-.vq-lab .v-arm, .vq-lab .d-arm, .vq-lab .d-fore, .vq-lab .u-arm, .vq-lab .u-fore, .vq-lab .ult-arm, .vq-lab .ring, .vq-lab .claw {
-  transform-box: view-box;
-  transform-origin: 0 0;
-}
+/* Pivots rotate around their own local origin */
+.vq-lab .v-arm, .vq-lab .l-arm, .vq-lab .d-arm, .vq-lab .d-fore, .vq-lab .u-arm, .vq-lab .u-fore,
+.vq-lab .ult-arm, .vq-lab .ring, .vq-lab .claw { transform-box: view-box; transform-origin: 0 0; }
 
-/* Always-on ambience */
-.vq-lab .bob { animation: vq-bob 4.5s ease-in-out infinite; }
-.vq-lab .ring.r1 { animation: vq-spin 14s linear infinite; }
-.vq-lab .ring.r2 { animation: vq-spin 20s linear infinite reverse; }
-.vq-lab .ring.r3 { animation: vq-spin 30s linear infinite; }
-.vq-lab .gem { animation: vq-pulse 3s ease-in-out infinite; }
+/* Ambient life (slow, subtle) */
+.vq-lab .bob { animation: vq-bob 5s ease-in-out infinite; }
+.vq-lab .ring.r1 { animation: vq-spin 16s linear infinite; }
+.vq-lab .ring.r2 { animation: vq-spin 22s linear infinite reverse; }
+.vq-lab .ring.r3 { animation: vq-spin 34s linear infinite; }
+.vq-lab .gem { animation: vq-pulse 3.2s ease-in-out infinite; }
 .vq-lab .rack-led { animation: vq-blink 2.4s steps(2) infinite; }
-.vq-lab .crack { opacity: 0; transition: opacity 0.6s; }
-.vq-lab .card { opacity: 0.35; }
+.vq-lab .crack, .vq-lab .beam, .vq-lab .scan, .vq-lab .tick, .vq-lab .tw { opacity: 0; transition: opacity 0.4s; }
+.vq-lab .card, .vq-lab .shape { opacity: 0.4; transition: opacity 0.4s; }
 
-/* Working animations, one per character */
+/* Working: one signature motion per character */
 .vq-lab .is-working .bob { animation-duration: 1.8s; }
+
 .vq-lab .agent-jarvis.is-working .ring.r1 { animation-duration: 3s; }
 .vq-lab .agent-jarvis.is-working .ring.r2 { animation-duration: 4.5s; }
-.vq-lab .agent-jarvis.is-working .core { animation: vq-pulse 1.2s ease-in-out infinite; }
+.vq-lab .agent-jarvis.is-working .core, .vq-lab .agent-jarvis.is-working .holo-pad { animation: vq-pulse 1.2s ease-in-out infinite; }
 
 .vq-lab .agent-vision.is-working .v-arm { animation: vq-point 2.4s ease-in-out infinite; }
 .vq-lab .agent-vision.is-working .gem { animation-duration: 0.9s; }
-.vq-lab.lab-vision-working .card { animation: vq-card 4s ease-in-out infinite; }
-.vq-lab.lab-vision-working .card.c2 { animation-delay: 0.6s; }
-.vq-lab.lab-vision-working .card.c3 { animation-delay: 1.2s; }
-.vq-lab.lab-vision-working .card.c4 { animation-delay: 1.8s; }
-.vq-lab.lab-vision-working .card.c5 { animation-delay: 2.4s; }
+.vq-lab .agent-vision.is-working .card { animation: vq-card 4s ease-in-out infinite; }
+.vq-lab .agent-vision.is-working .card.c2 { animation-delay: 0.7s; }
+.vq-lab .agent-vision.is-working .card.c3 { animation-delay: 1.4s; }
+.vq-lab .agent-vision.is-working .card.c4 { animation-delay: 2.1s; }
+
+.vq-lab .agent-loki.is-working .l-arm { animation: vq-paint 1.6s ease-in-out infinite; }
+.vq-lab .agent-loki.is-working .tw { animation: vq-twinkle 1.4s ease-in-out infinite; }
+.vq-lab .agent-loki.is-working .tw.t2 { animation-delay: 0.45s; }
+.vq-lab .agent-loki.is-working .tw.t3 { animation-delay: 0.9s; }
+.vq-lab .agent-loki.is-working .shape { animation: vq-card 3s ease-in-out infinite; }
+.vq-lab .agent-loki.is-working .shape.s2 { animation-delay: 0.6s; }
+.vq-lab .shape.s3 { stroke-dasharray: 60; }
+.vq-lab .agent-loki.is-working .shape.s3 { animation: vq-draw 2.4s ease-in-out infinite; }
+.vq-lab .cape { transform-box: fill-box; transform-origin: 80% 0; }
+.vq-lab .agent-loki.is-working .cape { animation: vq-sway 2.6s ease-in-out infinite; }
 
 .vq-lab .agent-dum-e.is-working .d-arm { animation: vq-swing 2.2s ease-in-out infinite; }
 .vq-lab .agent-dum-e.is-working .d-fore { animation: vq-swing 1.4s ease-in-out infinite reverse; }
 .vq-lab .agent-dum-e.is-working .claw { animation: vq-claw 0.7s ease-in-out infinite; }
 .vq-lab .agent-dum-e.is-idle .d-fore { transform: rotate(22deg); }
 
-.vq-lab .agent-friday.is-working .wave { animation: vq-wave 0.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.vq-lab .wave { transform-box: fill-box; transform-origin: center; }
+.vq-lab .agent-friday.is-working .wave { animation: vq-wave 0.6s ease-in-out infinite; }
 .vq-lab .agent-friday.is-working .f-beam { animation: vq-flicker 2.2s linear infinite; }
-.vq-lab.lab-friday-working .code-scroll { animation: vq-scroll 3s linear infinite; }
-.vq-lab.lab-friday-working .code-scroll.slow { animation-duration: 4.6s; }
-.vq-lab.lab-friday-working .keys { animation: vq-blink 0.35s steps(2) infinite; }
+.vq-lab .agent-friday.is-working .code-scroll { animation: vq-scroll 3s linear infinite; }
+.vq-lab .agent-friday.is-working .code-scroll.slow { animation-duration: 4.6s; }
 
 .vq-lab .agent-u.is-working .u-arm { animation: vq-swing 2s ease-in-out infinite; }
 .vq-lab .agent-u.is-working .u-fore { animation: vq-tap 1s ease-in-out infinite; }
 .vq-lab .agent-u.is-working .probe { animation: vq-blink 0.5s steps(2) infinite; }
-.vq-lab.lab-u-working .rig-light.l1 { animation: vq-blink 0.8s steps(2) infinite; }
-.vq-lab.lab-u-working .rig-light.l2 { animation: vq-blink 0.8s steps(2) 0.2s infinite; }
-.vq-lab.lab-u-working .rig-light.l3 { animation: vq-blink 1.6s steps(2) 0.4s infinite; }
+.vq-lab .agent-u.is-working .rig-light.l1 { animation: vq-blink 0.8s steps(2) infinite; }
+.vq-lab .agent-u.is-working .rig-light.l2 { animation: vq-blink 0.8s steps(2) 0.2s infinite; }
+.vq-lab .agent-u.is-working .rig-light.l3 { animation: vq-blink 1.6s steps(2) 0.4s infinite; }
 .vq-lab .needle { transform-box: fill-box; transform-origin: 50% 100%; }
-.vq-lab.lab-u-working .needle { animation: vq-needle 1.6s ease-in-out infinite; }
+.vq-lab .agent-u.is-working .needle { animation: vq-needle 1.6s ease-in-out infinite; }
 
-.vq-lab .scan { opacity: 0; }
-.vq-lab .tick { opacity: 0; }
 .vq-lab .agent-edith.is-working .scan { opacity: 0.8; animation: vq-scan 2s linear infinite; }
 .vq-lab .agent-edith.is-working .tick { animation: vq-card 3s ease-in-out infinite; }
 .vq-lab .agent-edith.is-working .tick.t2 { animation-delay: 0.8s; }
 .vq-lab .agent-edith.is-working .tick.t3 { animation-delay: 1.6s; }
 .vq-lab .agent-edith.is-done .tick.t1, .vq-lab .agent-edith.is-done .tick.t2 { opacity: 1; }
 
-.vq-lab .beam { opacity: 0; }
 .vq-lab .agent-ultron.is-working .beam { opacity: 1; animation: vq-dash 0.4s linear infinite; }
 .vq-lab .agent-ultron.is-working .eyes { animation: vq-flicker 1.4s linear infinite; }
 .vq-lab .agent-ultron.is-working .core { animation: vq-pulse 0.8s ease-in-out infinite; }
 .vq-lab .agent-ultron.is-working .ult-arm { animation: vq-aim 3s ease-in-out infinite; }
-.vq-lab.lab-ultron-working .crack { opacity: 1; }
-.vq-lab.lab-ultron-working .cage-glow { animation: vq-pulse 1.6s ease-in-out infinite; }
+.vq-lab .agent-ultron.is-working .crack { opacity: 1; }
+.vq-lab .agent-ultron.is-working .cage-glow { animation: vq-pulse 1.6s ease-in-out infinite; }
 
-/* Flying packets and finding slips */
 .vq-lab .burst circle { animation: vq-burst 0.7s ease-out forwards; transform-box: fill-box; transform-origin: center; }
 
-/* Overlay */
-.vq-lab .standby { opacity: 0; transition: opacity 0.4s; }
-.vq-lab .standby.show { opacity: 1; }
-.vq-lab .standby rect { fill: #10122a; stroke: #474e85; }
-.vq-lab .standby text { fill: #c8cbe6; font-size: 15px; }
-.vq-lab .stamp { opacity: 0; }
-.vq-lab .stamp.show { opacity: 0.92; animation: vq-stamp 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both; transform-box: fill-box; transform-origin: center; }
-.vq-lab .stamp rect { fill: none; stroke-width: 6; }
-.vq-lab .stamp text { font-size: 48px; font-weight: 800; letter-spacing: 4px; }
-.vq-lab .stamp.go rect { stroke: #5cc28a; }
-.vq-lab .stamp.go text { fill: #5cc28a; }
-.vq-lab .stamp.nogo rect { stroke: #e5383b; }
-.vq-lab .stamp.nogo text { fill: #e5383b; }
-
-@keyframes vq-bob { 50% { transform: translateY(-3px); } }
+@keyframes vq-bob { 50% { transform: translateY(-2.5px); } }
 @keyframes vq-spin { to { transform: rotate(360deg); } }
 @keyframes vq-pulse { 50% { opacity: 0.45; } }
 @keyframes vq-blink { 50% { opacity: 0.15; } }
-@keyframes vq-flicker { 0%, 100% { opacity: 1; } 47% { opacity: 1; } 50% { opacity: 0.4; } 53% { opacity: 1; } }
+@keyframes vq-flicker { 0%, 46%, 54%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
 @keyframes vq-point { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-12deg); } }
+@keyframes vq-paint { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(10deg); } }
+@keyframes vq-sway { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(5deg); } }
 @keyframes vq-swing { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(12deg); } }
 @keyframes vq-tap { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(18deg); } }
-@keyframes vq-aim { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(8deg); } }
+@keyframes vq-aim { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(7deg); } }
 @keyframes vq-claw { 50% { transform: rotate(14deg); } }
 @keyframes vq-wave { 50% { transform: scaleY(0.4); } }
-@keyframes vq-scroll { from { transform: translateY(0); } to { transform: translateY(-46px); } }
+@keyframes vq-scroll { from { transform: translateY(0); } to { transform: translateY(-24px); } }
 @keyframes vq-scan { from { transform: translateY(0); } to { transform: translateY(46px); } }
-@keyframes vq-dash { to { stroke-dashoffset: -16; } }
-@keyframes vq-card { 0%, 15% { opacity: 0.3; } 30%, 85% { opacity: 1; } 100% { opacity: 0.3; } }
+@keyframes vq-dash { to { stroke-dashoffset: -12; } }
+@keyframes vq-draw { from { stroke-dashoffset: 60; opacity: 1; } 60% { stroke-dashoffset: 0; opacity: 1; } to { stroke-dashoffset: 0; opacity: 0.4; } }
+@keyframes vq-card { 0%, 15% { opacity: 0.35; } 30%, 85% { opacity: 1; } 100% { opacity: 0.35; } }
+@keyframes vq-twinkle { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
 @keyframes vq-needle { 0%, 100% { transform: rotate(-35deg); } 50% { transform: rotate(40deg); } }
 @keyframes vq-burst { from { transform: scale(0.4); opacity: 1; } to { transform: scale(3); opacity: 0; } }
-@keyframes vq-stamp { from { transform: scale(2.4); opacity: 0; } to { transform: scale(1); opacity: 0.92; } }
 @keyframes vq-shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
 
 @media (prefers-reduced-motion: reduce) {
   .vq-lab *, .vq-lab *::before { animation: none !important; transition: none !important; }
+  .vq-lab .agent-ultron.is-working .beam, .vq-lab .agent-ultron.is-working .crack { opacity: 1; }
 }
 
-/* Lab editor tab */
-body.lab-page { margin: 0; padding: 16px; background: #0e1024; display: grid; place-items: start center; min-height: 100vh; box-sizing: border-box; }
-body.lab-page #lab { width: min(1200px, 100%); }
+/* Pop-out tab: the same widget, a little larger, centred */
+body.lab-page { margin: 0; padding: 20px; display: grid; place-items: start center; }
+body.lab-page #lab { width: min(560px, 100%); }

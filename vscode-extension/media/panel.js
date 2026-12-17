@@ -3,9 +3,10 @@
 (function () {
   const vscode = acquireVsCodeApi();
   const app = document.getElementById('app');
-  const PHASES = ['plan', 'setup', 'build', 'test', 'review', 'red-team', 'fix', 'verify', 'sign-off'];
-  const PHASE_ALIAS = { rebuild: 'fix', regression: 'verify' };
-  let filter = 'active';
+  const labSlot = document.getElementById('lab-slot');
+  const lab = window.VQLab ? window.VQLab.mount(labSlot) : null;
+  const ui = Object.assign({ filter: 'active', feedAll: false }, vscode.getState() || {});
+  const save = () => vscode.setState(ui);
 
   function el(tag, cls, text) {
     const e = document.createElement(tag);
@@ -38,83 +39,74 @@
     const top = el('div', 'mission-top');
     top.appendChild(el('span', 'project', st.project));
     if (m.verdict) top.appendChild(el('span', 'verdict ' + (m.verdict === 'GO' ? 'go' : 'nogo'), m.verdict));
-    else top.appendChild(el('span', 'badge status-' + (m.status || 'idle'), m.status || 'idle'));
+    else top.appendChild(el('span', 'badge status-' + (m.status || 'idle'), m.status === 'active' ? 'In progress' : m.status === 'done' ? 'Done' : 'Idle'));
     s.appendChild(top);
-    s.appendChild(el('div', 'goal', m.goal || 'No mission yet. Run /vision-quest:assemble <goal> in Claude Code.'));
-
-    const track = el('div', 'phases');
-    const cur = PHASE_ALIAS[m.phase] || m.phase;
-    const idx = PHASES.indexOf(cur);
-    PHASES.forEach((p, i) => {
-      const cls = 'phase' + (i < idx ? ' past' : '') + (i === idx ? ' current' : '');
-      const d = el('span', cls, p);
-      d.title = p === cur && m.phase !== cur ? m.phase : p;
-      track.appendChild(d);
-    });
-    s.appendChild(track);
-    const meta = el('div', 'meta');
-    meta.appendChild(el('span', null, 'Round ' + (m.round || 0) + '/3'));
-    meta.appendChild(el('span', null, 'Phase: ' + (m.phase || 'idle')));
-    s.appendChild(meta);
+    const goal = el('div', 'goal' + (m.goal ? '' : ' muted'), m.goal || 'No mission yet. In Claude Code, run /vision-quest:assemble followed by what you want built.');
+    if (m.goal) goal.title = m.goal;
+    s.appendChild(goal);
+    if (!st.showLab && m.status === 'active') s.appendChild(el('div', 'meta', `Phase: ${m.phase} · Round ${m.round || 0} of 3`));
     return s;
   }
 
   function renderAgents(st, now) {
-    const s = section('Team');
-    const grid = el('div', 'agents');
+    const working = Object.values(st.agents).filter((a) => a.status === 'working').length;
+    const s = section('Team', el('span', 'count', working ? `${working} working` : `${st.roster.length} ready`));
+    const list = el('ul', 'agents');
     const names = st.roster.concat(Object.keys(st.agents).filter((n) => !st.roster.includes(n)));
     for (const name of names) {
       const a = st.agents[name];
       if (!a) continue;
-      const card = el('div', 'agent ' + a.status + ' agent-' + name.replace(/[^a-z0-9-]/g, ''));
-      const head = el('div', 'agent-head');
-      head.appendChild(el('span', 'emoji', a.emoji));
-      const nm = el('div', 'agent-name');
-      nm.appendChild(el('strong', null, a.displayName));
-      nm.appendChild(el('span', 'role', a.role));
-      head.appendChild(nm);
-      const right = el('div', 'agent-right');
-      right.appendChild(el('span', 'dot ' + a.status, a.status));
-      if (a.lastTs) right.appendChild(el('span', 'ago', relTime(a.lastTs, now)));
-      head.appendChild(right);
-      card.appendChild(head);
-      if (a.status === 'working' && a.task) card.appendChild(el('div', 'task', a.task));
-      card.appendChild(el('div', 'action', a.lastAction || '—'));
-      grid.appendChild(card);
+      const row = el('li', 'agent ' + a.status);
+      row.title = a.lastAction || a.role;
+      const line = el('div', 'agent-line');
+      line.appendChild(el('span', 'emoji', a.emoji));
+      line.appendChild(el('strong', 'agent-name', a.displayName));
+      line.appendChild(el('span', 'role', a.role));
+      line.appendChild(el('span', 'dot ' + a.status, a.status === 'working' ? 'Working' : a.status === 'done' ? 'Done' : 'Idle'));
+      line.appendChild(el('span', 'ago', a.lastTs ? relTime(a.lastTs, now) : ''));
+      row.appendChild(line);
+      if (a.status === 'working') row.appendChild(el('div', 'action', (a.lastAction || a.task || '').replace(/^Dispatched:\s*/, '')));
+      list.appendChild(row);
     }
-    s.appendChild(grid);
+    s.appendChild(list);
     return s;
   }
 
   function renderFindings(st) {
     const tabs = el('span', 'tabs');
-    for (const [key, label] of [['active', 'Active'], ['all', 'All']]) {
-      const b = el('button', 'tab' + (filter === key ? ' on' : ''), label);
-      b.addEventListener('click', () => { filter = key; render(lastMsg); });
+    tabs.setAttribute('role', 'tablist');
+    for (const [key, label] of [['active', 'Open'], ['all', 'All']]) {
+      const b = el('button', 'tab' + (ui.filter === key ? ' on' : ''), label);
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', String(ui.filter === key));
+      b.addEventListener('click', () => { ui.filter = key; save(); render(lastMsg); });
       tabs.appendChild(b);
     }
     const s = section("Ultron's findings", tabs);
     const stats = st.stats;
-    const bar = el('div', 'stats');
-    for (const [k, label] of [['open', 'open'], ['reopened', 'reopened'], ['fixed', 'fixed'], ['verified', 'verified']]) {
-      const c = el('span', 'stat st-' + k);
-      c.appendChild(el('b', null, stats[k] || 0));
-      c.appendChild(document.createTextNode(' ' + label));
-      bar.appendChild(c);
+    if (stats.total) {
+      const bar = el('div', 'stats');
+      for (const [k, label] of [['open', 'open'], ['reopened', 'reopened'], ['fixed', 'fixed'], ['verified', 'verified']]) {
+        if (!stats[k]) continue;
+        const c = el('span', 'stat st-' + k);
+        c.appendChild(el('b', null, stats[k]));
+        c.appendChild(document.createTextNode(' ' + label));
+        bar.appendChild(c);
+      }
+      s.appendChild(bar);
     }
-    s.appendChild(bar);
-    if (stats.blocking) s.appendChild(el('div', 'blocking', '⚠ ' + stats.blocking + ' critical/high still open'));
+    if (stats.blocking) s.appendChild(el('div', 'blocking', `${stats.blocking} critical or high finding${stats.blocking > 1 ? 's' : ''} still open. The mission can't get a GO until they are fixed and verified.`));
 
-    const list = st.findings.filter((f) => filter === 'all' || (f.status !== 'verified' && f.status !== 'wontfix'));
-    if (!list.length) s.appendChild(el('p', 'muted', st.findings.length ? 'All findings verified. ✓' : 'None filed yet.'));
+    const list = st.findings.filter((f) => ui.filter === 'all' || (f.status !== 'verified' && f.status !== 'wontfix'));
+    if (!list.length) s.appendChild(el('p', 'muted', st.findings.length ? 'Every finding is verified.' : 'Nothing filed yet. Ultron attacks after the build is reviewed.'));
     for (const f of list) {
       const row = el('button', 'finding sev-' + f.severity);
-      row.title = (f.location || '') + '\nClick to open';
+      row.title = (f.location ? f.location + '\n' : '') + 'Open the finding';
       row.appendChild(el('span', 'fid', f.id));
       row.appendChild(el('span', 'sev', f.severity));
       row.appendChild(el('span', 'ftitle', f.title));
       row.appendChild(el('span', 'fstatus st-' + f.status, f.status));
-      row.appendChild(el('span', 'owner', '→ ' + (f.owner || '?')));
+      row.appendChild(el('span', 'owner', 'Owner: ' + (f.owner || 'unassigned')));
       row.addEventListener('click', () => vscode.postMessage({ type: 'open', path: f.file }));
       s.appendChild(row);
     }
@@ -124,8 +116,9 @@
   function renderFeed(st, now) {
     const s = section('Activity');
     const list = el('ol', 'feed');
-    const items = st.feed.slice().reverse();
-    if (!items.length) s.appendChild(el('p', 'muted', 'No activity yet.'));
+    const all = st.feed.slice().reverse();
+    const items = ui.feedAll ? all : all.slice(0, 12);
+    if (!all.length) s.appendChild(el('p', 'muted', 'No activity yet.'));
     for (const e of items) {
       const a = st.agents[(e.agent || '').toLowerCase()];
       const li = el('li', 'ev ev-' + e.event);
@@ -136,14 +129,19 @@
       list.appendChild(li);
     }
     s.appendChild(list);
+    if (all.length > 12) {
+      const more = el('button', 'link', ui.feedAll ? 'Show less' : `Show all ${all.length}`);
+      more.addEventListener('click', () => { ui.feedAll = !ui.feedAll; save(); render(lastMsg); });
+      s.appendChild(more);
+    }
     return s;
   }
 
   function renderEmpty() {
     const s = el('section', 'empty');
     s.appendChild(el('div', 'big', '🛡️'));
-    s.appendChild(el('h2', null, 'Vision Quest is standing by'));
-    s.appendChild(el('p', null, 'No .vision-quest/ folder in this workspace yet. Start a Claude Code session in the project folder (with the vision-quest plugin installed) and the team sets itself up.'));
+    s.appendChild(el('h2', null, 'The team is standing by'));
+    s.appendChild(el('p', null, 'This workspace has no .vision-quest folder yet. Start a Claude Code session in your project folder with the vision-quest plugin installed, and the team sets itself up.'));
     return s;
   }
 
@@ -152,16 +150,18 @@
     if (!msg) return;
     lastMsg = msg;
     const scroll = window.scrollY;
-    app.textContent = '';
-    if (!msg.state) { app.appendChild(renderEmpty()); return; }
     const st = msg.state;
     const now = msg.now || Date.now();
+    labSlot.hidden = !st || !st.showLab || !lab;
+    if (lab && st && st.showLab) lab.update(st, now);
+    app.textContent = '';
+    if (!st) { app.appendChild(renderEmpty()); return; }
     app.appendChild(renderMission(st));
     app.appendChild(renderAgents(st, now));
     app.appendChild(renderFindings(st));
     app.appendChild(renderFeed(st, now));
     const actions = el('div', 'actions');
-    for (const [cmd, label] of [['visionQuest.openLab', 'Open lab'], ['visionQuest.openPlan', 'Open plan'], ['visionQuest.openTerminalDashboard', 'Terminal dashboard']]) {
+    for (const [cmd, label] of [['visionQuest.openLab', 'Pop out the lab'], ['visionQuest.openPlan', 'Open the plan'], ['visionQuest.openTerminalDashboard', 'Terminal dashboard']]) {
       const b = el('button', 'link', label);
       b.addEventListener('click', () => vscode.postMessage({ type: 'command', command: cmd }));
       actions.appendChild(b);

@@ -73,8 +73,9 @@ function checkWrite({ agent, rel, content, exists }) {
   }
 
   // 5. Only Edith writes reviews.
-  if (isSub && lower.startsWith('.vision-quest/reviews/') && agent !== 'edith') {
-    return 'Only Edith writes code reviews.';
+  const lokiUx = agent === 'loki' && lower.startsWith('.vision-quest/reviews/ux-');
+  if (isSub && lower.startsWith('.vision-quest/reviews/') && agent !== 'edith' && !lokiUx) {
+    return 'Only Edith writes code reviews (Loki writes UX reviews as reviews/UX-*.md).';
   }
 
   // 6. Subagents may not tamper with the team's own controls or logs.

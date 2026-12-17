@@ -199,7 +199,7 @@ function onSessionStart(input) {
   const team = roster.map((a) => `${a.emoji} ${a.displayName} (${a.role})`).join(', ');
   const lines = [
     `Vision Quest agent team is active in this project${fresh ? ' (just set up .vision-quest/)' : ''}: ${team}.`,
-    'Plugin agents are dispatched with subagent_type "vision-quest:<name>" (jarvis, vision, friday, u, dum-e, edith, ultron)' +
+    'Plugin agents are dispatched with subagent_type "vision-quest:<name>" (jarvis, vision, friday, loki, u, dum-e, edith, ultron)' +
       (extra.length ? `; extra team members (use them by their plain name): ${extra.map((a) => a.name).join(', ')}.` : '.'),
     'Commands: /vision-quest:assemble <goal> (full pipeline), /vision-quest:hunt [path] (red-team existing code), /vision-quest:status, /vision-quest:new-agent.',
   ];
@@ -239,6 +239,7 @@ function inferPhase(vqDir, agent, description) {
     case 'friday': phase = round > 0 ? 'fix' : 'build'; break;
     case 'u': phase = round > 0 ? 'regression' : 'test'; break;
     case 'edith': phase = 'review'; break;
+    case 'loki': phase = ['idle', 'plan', 'design', 'setup'].includes(m.phase) ? 'design' : round > 0 ? 'fix' : 'review'; break;
     case 'ultron':
       if (/verif/i.test(desc)) phase = 'verify';
       else { phase = 'red-team'; nextRound = round + 1; }

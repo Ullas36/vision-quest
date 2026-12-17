@@ -35,6 +35,10 @@ function activate(context) {
     vscode.commands.registerCommand('visionQuest.openTerminalDashboard', openTerminalDashboard),
     vscode.commands.registerCommand('visionQuest.openPlan', () => openProjectFile('plan.md')),
     vscode.commands.registerCommand('visionQuest.openLab', openLab),
+    vscode.commands.registerCommand('visionQuest.toggleLab', () => {
+      const cfg = vscode.workspace.getConfiguration('visionQuest');
+      return cfg.update('showLab', !cfg.get('showLab', true), vscode.ConfigurationTarget.Global);
+    }),
     vscode.workspace.onDidChangeWorkspaceFolders(() => { watchFolders(context); scheduleRefresh(0); }),
     vscode.workspace.onDidChangeConfiguration((e) => { if (e.affectsConfiguration('visionQuest')) scheduleRefresh(0); })
   );
@@ -231,6 +235,8 @@ class TeamViewProvider {
     const nonce = crypto.randomBytes(16).toString('base64');
     const css = webview.asWebviewUri(vscode.Uri.joinPath(media, 'panel.css'));
     const js = webview.asWebviewUri(vscode.Uri.joinPath(media, 'panel.js'));
+    const labCss = webview.asWebviewUri(vscode.Uri.joinPath(media, 'lab.css'));
+    const labJs = webview.asWebviewUri(vscode.Uri.joinPath(media, 'lab.js'));
     return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -238,10 +244,13 @@ class TeamViewProvider {
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${webview.cspSource}; script-src 'nonce-${nonce}';">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="stylesheet" href="${css}">
+<link rel="stylesheet" href="${labCss}">
 <title>Vision Quest</title>
 </head>
 <body>
+<section id="lab-slot" aria-label="Team lab" hidden></section>
 <main id="app"><p class="muted">Loading…</p></main>
+<script nonce="${nonce}" src="${labJs}"></script>
 <script nonce="${nonce}" src="${js}"></script>
 </body>
 </html>`;
@@ -253,6 +262,7 @@ function serialise(state) {
   const vq = state.vqDir;
   return {
     project: path.basename(state.projectDir),
+    showLab: vscode.workspace.getConfiguration('visionQuest').get('showLab', true),
     initialized: state.initialized,
     mission: state.mission,
     roster: state.roster.map((r) => r.name),

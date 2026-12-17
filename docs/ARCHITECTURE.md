@@ -48,7 +48,7 @@ Hook input includes `agent_type` for calls made inside a subagent (for plugin ag
 | Writes only inside `.vision-quest/reviews/` | Edith |
 | Writes only to test files (and `.vision-quest/`) | U |
 | Only Ultron can write `status: verified` into a finding | everyone, including the main session |
-| Only Ultron creates new findings; only Edith writes reviews | subagents |
+| Only Ultron creates new findings; only Edith writes code reviews (Loki may write `reviews/UX-*.md`) | subagents |
 | No changes to `.vision-quest/config.json`, `roster.json`, `activity.jsonl` | subagents |
 | Catastrophic commands blocked: `rm -r` on `/`, `~`, `.`, `*` or system folders; force-push to `main`/`master`; download piped into a shell; `mkfs`, `format C:`, `diskpart`, `dd` to a disk; fork bombs; recursive delete of a drive root in PowerShell or cmd; plus `extraBlockedPatterns` | everyone |
 
@@ -63,6 +63,8 @@ in their prompts never to modify files through the shell. Keep Claude Code's per
 | `plan.md` | Vision | everyone |
 | `findings/ULT-###-*.md` | Ultron (new), Jarvis/Vision (`fixed`), Ultron (`verified`/`reopened`) | panel, commander |
 | `reviews/REVIEW-###-*.md` | Edith | Friday, commander |
+| `design.md` | Loki | Friday, Dum-E, commander |
+| `reviews/UX-###-*.md` | Loki | Friday, commander |
 | `reports/REPORT-*.md` | Jarvis | you |
 | `activity.jsonl` | hooks only | panel, dashboard |
 | `roster.json` | session hook | panel, dashboard |
@@ -96,7 +98,7 @@ that has been "working" with no event for 15 minutes is shown as idle.
 .claude-plugin/marketplace.json      makes this repo a plugin marketplace
 plugins/vision-quest/
   .claude-plugin/plugin.json         plugin manifest
-  agents/                            the 7 agents
+  agents/                            the 8 agents
   commands/                          assemble, hunt, status, new-agent, panel
   hooks/hooks.json                   hook wiring
   scripts/hook.js                    hook entry point

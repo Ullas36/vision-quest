@@ -3,32 +3,51 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Vision Quest Lab: demo mission</title>
+<title>Vision Quest Lab widget: demo mission</title>
 <link rel="stylesheet" href="../../vscode-extension/media/lab.css">
 <style>
-  body {
-    margin: 0;
-    min-height: 100vh;
-    display: grid;
-    place-items: center;
-    background: #0e1024;
-    color: #c8cbe6;
-    font-family: "Segoe UI", system-ui, sans-serif;
+  /* A stand-in for the VS Code window, so the widget is seen at its real size. */
+  :root {
+    --vscode-foreground: #cccccc;
+    --vscode-descriptionForeground: #9d9d9d;
+    --vscode-panel-border: #3c3c3c;
+    --vscode-font-family: "Segoe UI", system-ui, sans-serif;
+    --vscode-font-size: 13px;
   }
-  main { width: min(1100px, 96vw); }
-  h1 { margin: 0 0 4px; font-size: 20px; color: #e4e6f5; }
-  p { margin: 0 0 14px; color: #8e94c0; font-size: 14px; max-width: 70ch; }
-  #log { margin: 12px 0 0; padding-left: 18px; font-size: 13px; color: #8e94c0; min-height: 7.5em; }
-  #log li:first-child { color: #e4e6f5; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0f1020; font-family: var(--vscode-font-family); }
+  .window { display: grid; grid-template-columns: 48px 330px minmax(0, 520px); height: 640px; border: 1px solid #2b2b2b; border-radius: 10px; overflow: hidden; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); }
+  .activity { background: #181818; border-right: 1px solid #2b2b2b; display: flex; flex-direction: column; align-items: center; gap: 18px; padding-top: 14px; }
+  .activity svg { width: 24px; height: 24px; color: #858585; }
+  .activity .on { color: #e7e7e7; border-left: 2px solid #0078d4; padding-left: 10px; margin-left: -12px; }
+  .sidebar { background: #181818; border-right: 1px solid #2b2b2b; display: flex; flex-direction: column; min-width: 0; }
+  .sidebar header { padding: 10px 14px; font-size: 11px; letter-spacing: 0.04em; color: #bbbbbb; }
+  .sidebar .body { padding: 0 12px 12px; overflow: auto; }
+  .editor { background: #1f1f1f; padding: 28px 32px; color: #9d9d9d; font-size: 14px; line-height: 1.6; }
+  .editor h1 { margin: 0 0 8px; font-size: 18px; color: #e7e7e7; font-weight: 600; }
+  .editor p { margin: 0 0 12px; max-width: 46ch; }
+  #log { margin: 16px 0 0; padding-left: 18px; font-size: 13px; }
+  #log li:first-child { color: #e7e7e7; }
+  @media (max-width: 920px) { .window { grid-template-columns: 48px 330px; } .editor { display: none; } }
 </style>
 </head>
 <body>
-<main>
-  <h1>Vision Quest Lab</h1>
-  <p>A scripted demo mission: Vision plans, Dum-E sets up, Friday builds, U tests, Edith reviews, Ultron attacks from his cage, Jarvis and Vision fix, and Jarvis signs off. In VS Code the same scene runs on your real missions.</p>
-  <div id="lab"></div>
-  <ol id="log" reversed></ol>
-</main>
+<div class="window">
+  <nav class="activity" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4h10l6 6v10H4z"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>
+    <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 2.5 4 5.5v6c0 4.6 3.3 8.6 8 10 4.7-1.4 8-5.4 8-10v-6l-8-3z"/><path d="M12 7.5 9.2 11.5 12 15.5l2.8-4L12 7.5z" fill="currentColor" stroke="none"/></svg>
+  </nav>
+  <aside class="sidebar">
+    <header>VISION QUEST: TEAM</header>
+    <div class="body"><div id="lab"></div></div>
+  </aside>
+  <section class="editor">
+    <h1>The Lab widget</h1>
+    <p>This is how the team looks in the Vision Quest sidebar while a mission runs. This page plays a scripted mission on a loop; in VS Code the widget follows your real missions.</p>
+    <p>Upstairs: Jarvis, Vision, Loki and Edith. Downstairs: Dum-E, Friday, U, and Ultron in his red-team cage.</p>
+    <ol id="log" reversed></ol>
+  </section>
+</div>
 <script src="../../vscode-extension/media/lab.js"></script>
 <script src="demo.js"></script>
 </body>

@@ -3,7 +3,7 @@
 <h1 align="center">Vision Quest</h1>
 
 <p align="center"><b>An AI agent team for Claude Code, modelled on Tony Stark's AIs.</b><br>
-Jarvis, Vision, Friday, U, Dum-E, Edith and Ultron plan, build, test, review and red-team your code, in every project, with a live panel in VS Code.</p>
+Jarvis, Vision, Friday, Loki, U, Dum-E, Edith and Ultron plan, design, build, test, review and red-team your code, in every project, with a live panel in VS Code.</p>
 
 > **Unofficial fan project.** Marvel, J.A.R.V.I.S., F.R.I.D.A.Y., Vision, Ultron, E.D.I.T.H. and related names are trademarks of Marvel / Disney. This project is not affiliated with, sponsored by or endorsed by Marvel, Disney or Anthropic.
 
@@ -16,6 +16,7 @@ Jarvis, Vision, Friday, U, Dum-E, Edith and Ultron plan, build, test, review and
 | 🛡️ **Jarvis** | Security & Command | Runs the mission, triages findings, fixes security issues, gives the final GO / NO-GO | Yes |
 | 💎 **Vision** | Architect & Planner | Writes the plan and task list, rebuilds anything with a design or logic flaw | Yes |
 | ⚡ **Friday** | Lead Developer | Implements the tasks, applies review feedback | Yes |
+| 🎭 **Loki** | UI/UX & Motion | Designs pages, flows, visuals and animation before they are built, then reviews and polishes the real UI | UI layer |
 | 🦾 **U** | Test Engineer | Writes and runs tests, adds regression tests for every fix | Tests only |
 | 🤖 **Dum-E** | Helper & Ops | Scaffolding, dependencies, lint, CI, docs | Yes |
 | 👓 **Edith** | Code Reviewer | Reviews every change: correctness, plan conformance, readability | Reviews only |
@@ -28,8 +29,8 @@ Jarvis, Vision, Friday, U, Dum-E, Edith and Ultron plan, build, test, review and
                          │
    ┌─────────── Jarvis (orchestrator, main session) ───────────┐
    │                                                            │
-   │  Vision ──► Dum-E ──► Friday ──► U ──► Edith ──► Ultron    │
-   │   plan      setup      build    test   review   red-team   │
+   │  Vision ─► Loki ─► Dum-E ─► Friday ─► U ─► Edith ─► Ultron │
+   │   plan    design   setup   build   test  review  red-team  │
    │                         ▲                │         │       │
    │                         └── changes ─────┘         ▼       │
    │                                          findings/ULT-###  │
@@ -50,10 +51,10 @@ Jarvis, Vision, Friday, U, Dum-E, Edith and Ultron plan, build, test, review and
 
 ## What you get
 
-- **A Claude Code plugin** with the 7 agents, 5 commands and hooks.
+- **A Claude Code plugin** with the 8 agents, 5 commands and hooks.
 - **Auto-setup in every project.** Install once at user scope; each new Claude Code session creates `.vision-quest/` in the project and tells Claude the team is available.
 - **A live VS Code side panel** showing each agent's status and latest action, the current mission and phase, Ultron's findings board and an activity feed. A status-bar item shows who is working.
-- **An animated Lab**: the team as 2D characters at their workstations, driven by what they are really doing. Ultron works from a red-team cage, and finding slips fly to whoever must fix them. Open it with *Vision Quest: Open Lab* in VS Code, or see the scripted demo in [`docs/lab/`](docs/lab/index.html) (serve the repo folder, e.g. `npx serve .`, and open `/docs/lab/`).
+- **A live Lab widget**: a small two-floor cutaway of the team at the top of the Team panel, driven by what they are really doing. Ultron works from a red-team cage, and finding slips fly to whoever must fix them; the phase and who is working are shown as plain text underneath. Hide it with *Vision Quest: Show or Hide the Lab* or pop it out with *Pop Out the Lab*. See the scripted demo in [`docs/lab/`](docs/lab/index.html) (serve the repo folder, e.g. `npx serve .`, and open `/docs/lab/`).
 - **A terminal dashboard** for people who don't use VS Code.
 - **Add your own agents** with one command.
 
@@ -89,7 +90,7 @@ Both install at **user scope** by default, so the team is on in every project yo
 Download `vision-quest-panel-<version>.vsix` from the [Releases](../../releases) page, then either:
 
 - VS Code → Extensions view → `…` menu → **Install from VSIX…**, or
-- `code --install-extension vision-quest-panel-0.2.0.vsix`
+- `code --install-extension vision-quest-panel-0.3.0.vsix`
 
 A 🛡 shield appears in the Activity Bar. The panel opens by itself when an agent starts working.
 
