@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ultron, round two: from your references</title>
+<style>
+  :root { --ink: #e7e9ee; --muted: #9aa1ae; --line: #262a33; --bg: #0e1014; --card: #151820; --red: #ff3030; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 "Segoe UI", system-ui, sans-serif; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 48px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  .lede { margin: 0 0 20px; color: var(--muted); max-width: 72ch; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .stage { position: relative; aspect-ratio: 300 / 520; }
+  .stage.bust { aspect-ratio: 1 / 1; }
+  .stage svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .cap { padding: 12px 16px 14px; }
+  .cap h2 { margin: 0 0 2px; font-size: 16px; }
+  .cap p { margin: 0; color: var(--muted); font-size: 13.5px; }
+  .side { display: grid; gap: 20px; align-content: start; }
+  .lab { display: flex; gap: 14px; padding: 16px; align-items: end; flex-wrap: wrap; }
+  .tile { width: 84px; height: 108px; border-radius: 8px; background: linear-gradient(#171a36, #20244a); border: 1px solid #3a3f6a; position: relative; overflow: hidden; }
+  .tile.cage { background: radial-gradient(circle at 50% 80%, rgba(229,56,59,.35), rgba(229,56,59,.04) 70%), linear-gradient(#171a36, #20244a); }
+  .tile svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .tile-label { font-size: 11px; color: var(--muted); text-align: center; margin-top: 4px; }
+
+  .eyeglow, .innerglow { animation: pulse 2.6s ease-in-out infinite; }
+  .innerglow { animation-duration: 3.4s; }
+  .flicker { animation: flick 5.5s steps(1) infinite; }
+  .fig { transform-origin: 150px 500px; animation: sway 7s ease-in-out infinite; }
+  .head { transform-origin: 150px 126px; animation: look 9s ease-in-out infinite; }
+  .clawL { transform-origin: 54px 324px; animation: flexL 4.5s ease-in-out infinite; }
+  .clawR { transform-origin: 246px 324px; animation: flexR 5.2s ease-in-out infinite; }
+  .fog { animation: drift 16s ease-in-out infinite alternate; }
+  .fog.f2 { animation-duration: 23s; animation-direction: alternate-reverse; }
+  @keyframes pulse { 0%,100% { opacity: .65; } 50% { opacity: 1; } }
+  @keyframes flick { 0%, 70%, 72%, 100% { opacity: 1; } 71% { opacity: .3; } }
+  @keyframes sway { 0%,100% { transform: rotate(-0.5deg); } 50% { transform: rotate(0.5deg) translateY(-1px); } }
+  @keyframes look { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-3deg); } 60% { transform: rotate(2deg); } }
+  @keyframes flexL { 0%,100% { transform: rotate(0); } 50% { transform: rotate(6deg); } }
+  @keyframes flexR { 0%,100% { transform: rotate(0); } 50% { transform: rotate(-5deg); } }
+  @keyframes drift { from { transform: translateX(-18px); } to { transform: translateX(18px); } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Ultron, round two</h1>
+  <p class="lede">Built from your references: a tall, lean gunmetal frame, ribbed armour plates, red light leaking from inside the chest and joints, clawed hands, a blade along the right forearm and a menacing stance. Smoke drifts behind him, and the scene shifts in depth as you move your pointer over it.</p>
+  <div class="grid">
+    <section class="card">
+      <div class="stage" id="full"></div>
+      <div class="cap"><h2>Full figure</h2><p>Painted chrome with a red rim light and inner glow. Idle sway, head turn, flexing claws, pulsing eyes and core.</p></div>
+    </section>
+    <div class="side">
+      <section class="card">
+        <div class="stage bust" id="bust"></div>
+        <div class="cap"><h2>Close-up</h2><p>The same drawing cropped to the head and chest, for the Ultron detail view or the README.</p></div>
+      </section>
+      <section class="card">
+        <div class="lab">
+          <div><div class="tile cage" id="t1"></div><div class="tile-label">Lab, full</div></div>
+          <div><div class="tile cage" id="t2"></div><div class="tile-label">Lab, bust</div></div>
+          <div><div class="tile" id="t3"></div><div class="tile-label">Plain tile</div></div>
+        </div>
+        <div class="cap"><h2>At Lab size</h2><p>How he reads in the sidebar. The full figure keeps his silhouette; the bust keeps the eyes readable.</p></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+const mx = (p) => p.map(([x, y]) => [300 - x, y]);
+const P = (p) => p.map((q) => q.join(',')).join(' ');
+const poly = (p, a = '') => `<polygon points="${P(p)}" ${a}/>`;
+const both = (p, aL, aR) => poly(p, aL) + poly(mx(p), aR ?? aL);
+const mirD = (d) => d.replace(/(-?\d+(?:\.\d+)?)[ ,](-?\d+(?:\.\d+)?)/g, (_, x, y) => `${300 - +x} ${y}`);
+const pathBoth = (d, aL, aR) => `<path d="${d}" ${aL}/><path d="${mirD(d)}" ${aR ?? aL}/>`;
+
+const ST = 'stroke="#07080b" stroke-width="1.3" stroke-linejoin="round"';
+const L = `fill="url(#mL)" ${ST}`, R = `fill="url(#mR)" ${ST}`, D = `fill="url(#mD)" ${ST}`, Dk = `fill="#14171f" ${ST}`;
+const LINE = 'fill="none" stroke="#0a0c10" stroke-width="1" opacity=".8"';
+const HI = 'fill="none" stroke="#dfe6f3" stroke-width="1.2" stroke-linecap="round" opacity=".75"';
+const RIM = 'fill="none" stroke="#ff4a3a" stroke-width="1.6" stroke-linecap="round" opacity=".85"';
+
+// ----- parts -----
+const THIGH = [[124, 296], [151, 304], [134, 392], [104, 386]];
+const KNEE = [[99, 382], [136, 389], [132, 412], [96, 405]];
+const SHIN = [[97, 405], [131, 411], [120, 482], [93, 478]];
+const FOOT = [[89, 476], [122, 481], [126, 500], [72, 503], [76, 490]];
+const UPARM = [[72, 166], [106, 178], [94, 244], [58, 238]];
+const FORE = [[54, 246], [96, 252], [80, 318], [36, 310]];
+const PALM = [[38, 310], [72, 318], [66, 342], [42, 340]];
+
+function hand(side) {
+  const s = side === 'L' ? 1 : -1, X = (x) => (side === 'L' ? x : 300 - x);
+  const claw = (x0, y0, c1x, c1y, x1, y1) => { const d = `M${X(x0)} ${y0} Q${X(c1x)} ${c1y} ${X(x1)} ${y1}`; return `
+    <path d="${d}" fill="none" stroke="#07080b" stroke-width="7" stroke-linecap="round" pathLength="1" stroke-dasharray=".55 1"/>
+    <path d="${d}" fill="none" stroke="#3a4254" stroke-width="5" stroke-linecap="round" pathLength="1" stroke-dasharray=".55 1"/>
+    <path d="${d}" fill="none" stroke="#07080b" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="${d}" fill="none" stroke="url(#mClaw)" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="${d}" fill="none" stroke="#c9d1df" stroke-width=".7" stroke-linecap="round" opacity=".6"/>`; };
+  return `<g class="claw${side}">
+    ${poly(side === 'L' ? PALM : mx(PALM), side === 'L' ? L : R)}
+    ${claw(43, 338, 30, 356, 36, 378)}${claw(50, 341, 42, 364, 50, 386)}${claw(58, 341, 56, 366, 66, 382)}${claw(64, 336, 74, 354, 84, 362)}
+    ${claw(40, 318, 22, 318, 18, 300)}
+  </g>`;
+}
+
+function figure() {
+  return `
+  <g class="fig">
+    <!-- legs -->
+    ${both(THIGH, L, R)}${both(KNEE, D, D)}${both(SHIN, L, R)}${both(FOOT, D, D)}
+    ${pathBoth('M128 312 L112 380 M140 318 L126 386', LINE)}${pathBoth('M104 420 L100 470 M124 418 L116 474', LINE)}
+    ${pathBoth('M108 392 L130 396', 'fill="none" stroke="#ff2a2a" stroke-width="1.6" class="innerglow"')}
+    <path d="M122 300 L105 382 M98 410 L95 474" ${HI}/>
+    <path d="M178 300 L195 382 M202 410 L205 474" ${RIM}/>
+    ${pathBoth('M112 330 L130 334 L128 342 L110 338 Z', 'fill="url(#mD)" stroke="#07080b" stroke-width=".8"')}
+    ${pathBoth('M100 430 L124 434 L122 444 L99 440 Z', 'fill="url(#mD)" stroke="#07080b" stroke-width=".8"')}
+
+    <!-- pelvis -->
+    <path d="M120 266 L180 266 L184 292 L162 308 L138 308 L116 292 Z" ${D}/>
+    <path d="M140 272 L160 272 L156 300 L144 300 Z" fill="url(#mL)" ${ST}/>
+
+    <!-- arms behind torso edge -->
+    ${poly(UPARM, L)}${poly(mx(UPARM), R)}
+    ${poly(FORE, L)}${poly(mx(FORE), R)}
+    ${pathBoth('M80 186 L68 236 M92 190 L82 240', LINE)}${pathBoth('M60 268 L46 304 M74 266 L62 312 M88 262 L76 314', LINE)}
+    ${pathBoth('M58 262 L92 268 L90 278 L54 272 Z', 'fill="url(#mL)" stroke="#07080b" stroke-width="1"', 'fill="url(#mR)" stroke="#07080b" stroke-width="1"')}
+    ${pathBoth('M66 236 C62 246 66 254 76 256 C86 256 94 250 94 242', 'fill="#0c0e13" stroke="#07080b" stroke-width="1.3"')}
+    ${pathBoth('M70 246 C76 250 84 250 90 246', 'fill="none" stroke="#ff2a2a" stroke-width="1.6" class="innerglow"')}
+    <path d="M72 172 L60 236" ${HI}/><path d="M54 250 L38 306" ${HI}/>
+    <path d="M228 172 L240 236 M246 250 L262 306" ${RIM}/>
+    <!-- forearm blade (right) -->
+    <path d="M238 250 C266 262 282 300 268 352 L258 336 C266 304 258 280 236 266 Z" fill="url(#mBlade)" ${ST}/>
+    <path d="M246 262 C262 276 268 300 262 330" ${HI}/>
+    <path d="M232 284 C248 294 254 312 250 334 L244 326 C246 312 240 300 230 294 Z" fill="url(#mBlade)" ${ST}/>
+    ${hand('L')}${hand('R')}
+
+    <!-- torso -->
+    <path d="M104 140 L196 140 L208 170 L188 214 L150 232 L112 214 L92 170 Z" fill="#0c0e13" ${ST}/>
+    <g class="innerglow"><path d="M118 206 L182 206 L178 272 L122 272 Z" fill="url(#glowCore)"/></g>
+    <path d="M118 212 L182 212 L176 270 L150 282 L124 270 Z" fill="#11141b" ${ST}/>
+    ${[222, 232, 242, 252, 262].map((y) => `<path d="M124 ${y} Q150 ${y + 9} 176 ${y}" fill="none" stroke="url(#mL)" stroke-width="5.5"/><path d="M124 ${y + 3.5} Q150 ${y + 12.5} 176 ${y + 3.5}" fill="none" stroke="#ff2a2a" stroke-width="1" opacity=".75" class="innerglow"/>`).join('')}
+    <path d="M146 214 L154 214 L155 276 L150 282 L145 276 Z" fill="url(#mL)" ${ST}/>
+    ${both([[108, 146], [147, 152], [147, 204], [122, 196], [100, 170]], L, R)}
+    ${both([[112, 158], [140, 162], [140, 196], [124, 190], [108, 172]], 'fill="url(#mD)" stroke="#07080b" stroke-width=".8"')}
+    <path d="M146 150 L154 150 L156 212 L150 226 L144 212 Z" fill="url(#mL)" ${ST}/>
+    <g class="innerglow">${both([[143, 166], [146, 166], [146, 198], [143, 195]], 'fill="#ff2a2a"')}${both([[114, 176], [126, 180], [125, 182], [113, 178]], 'fill="#ff2a2a"')}</g>
+    <path d="M110 150 L144 156" ${HI}/><path d="M102 168 L118 192" ${HI}/>
+    <path d="M198 152 L206 172 L188 212" ${RIM}/>
+
+    <!-- pauldrons -->
+    ${pathBoth('M58 176 C54 146 74 126 102 126 C120 126 130 138 128 154 C112 158 94 168 80 190 Z', L, R)}
+    ${pathBoth('M66 170 C66 150 80 138 100 137', LINE)}${pathBoth('M74 176 C76 160 88 150 104 148', LINE)}${pathBoth('M84 182 C88 170 98 162 112 160', LINE)}
+    <path d="M62 168 C62 146 78 132 100 130" ${HI}/>
+    <path d="M244 172 C244 148 228 134 206 132" ${RIM}/>
+
+    <!-- neck -->
+    <path d="M140 112 L160 112 L166 142 L134 142 Z" fill="#0c0e13" ${ST}/>
+    <path d="M142 120 V140 M150 118 V140 M158 120 V140" stroke="url(#mL)" stroke-width="3.2"/>
+    <path d="M146 126 L154 126" stroke="#ff2a2a" stroke-width="2" class="innerglow"/>
+
+    <!-- head -->
+    <g class="head"><g transform="translate(150 126) scale(.74 .84) translate(-150 -126)">
+      <path d="M150 20 C173 20 188 40 188 66 C188 92 177 112 161 122 L150 127 L139 122 C123 112 112 92 112 66 C112 40 127 20 150 20 Z" fill="url(#mHead)" ${ST}/>
+      ${pathBoth('M118 60 C121 40 133 28 146 25 L143 46 C133 51 125 60 121 73 Z', 'fill="url(#mL)" stroke="#07080b" stroke-width="1"', 'fill="url(#mR)" stroke="#07080b" stroke-width="1"')}
+      ${pathBoth('M114 76 C112 92 118 106 128 114 L132 100 C124 94 120 86 120 76 Z', 'fill="url(#mD)" stroke="#07080b" stroke-width="1"')}
+      <path d="M150 22 L157 30 L155 82 L150 88 L145 82 L143 30 Z" fill="url(#mL)" ${ST}/>
+      <path d="M150 24 L150 86" stroke="#e6ecf7" stroke-width=".8" opacity=".6"/>
+      <path d="M129 72 L171 72 L167 98 L150 122 L133 98 Z" fill="#0f1218" ${ST}/>${pathBoth('M129 72 L120 96 L134 112 L136 100 Z', 'fill="url(#mD)" stroke="#07080b" stroke-width="1"')}
+      ${both([[129, 76], [147, 80], [146, 84], [131, 82]], 'fill="#3a1015"')}
+      <g class="eyeglow">${both([[131, 78], [146, 82], [145, 86], [133, 84]], 'fill="#ff3b30" filter="url(#glow)"')}</g>
+      <g class="flicker">${both([[133, 80], [144, 83], [143, 84.5], [134, 82]], 'fill="#ffe2cf"')}</g>
+      <path d="M141 98 L159 98 L155 114 L150 118 L145 114 Z" fill="#090a0e" ${ST}/>
+      <path d="M145 101 V111 M148.3 101 V113 M151.7 101 V113 M155 101 V111" stroke="#ff2a2a" stroke-width="1" class="innerglow"/>
+      <path d="M150 88 L150 96" stroke="#ff2a2a" stroke-width="1.2" class="innerglow"/>
+      <path d="M118 52 C122 36 134 26 146 23" ${HI}/>
+      <path d="M184 52 C188 70 184 94 170 112" ${RIM}/>
+    </g></g>
+  </g>`;
+}
+
+function scene(id, viewBox, opts = {}) {
+  const u = id;
+  const defs = `<defs>
+    <linearGradient id="mL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a6b0c6"/><stop offset=".28" stop-color="#4b5469"/><stop offset=".55" stop-color="#1b1f2a"/><stop offset=".8" stop-color="#3b4356"/><stop offset="1" stop-color="#8691a8"/></linearGradient>
+    <linearGradient id="mR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#596277"/><stop offset=".45" stop-color="#1a1d26"/><stop offset=".85" stop-color="#2a2229"/><stop offset="1" stop-color="#8a3236"/></linearGradient>
+    <linearGradient id="mD" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a4254"/><stop offset="1" stop-color="#0f1117"/></linearGradient>
+    <linearGradient id="mHead" x1=".1" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#c4ccdb"/><stop offset=".3" stop-color="#5a637a"/><stop offset=".55" stop-color="#1c202b"/><stop offset=".8" stop-color="#3b2a31"/><stop offset="1" stop-color="#a83a3a"/></linearGradient>
+    <linearGradient id="mBlade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3e9f4"/><stop offset=".4" stop-color="#7d879c"/><stop offset=".75" stop-color="#2a2f3c"/><stop offset="1" stop-color="#b8404a"/></linearGradient>
+    <linearGradient id="mClaw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b5469"/><stop offset="1" stop-color="#11141b"/></linearGradient>
+    <radialGradient id="glowCore" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#ffb199"/><stop offset=".25" stop-color="#ff3020"/><stop offset=".7" stop-color="#7a0a0a"/><stop offset="1" stop-color="#2a0507" stop-opacity="0"/></radialGradient>
+    <radialGradient id="bg" cx=".55" cy=".35" r=".85"><stop offset="0" stop-color="#3b4150"/><stop offset=".45" stop-color="#1a1d24"/><stop offset="1" stop-color="#07080a"/></radialGradient>
+    <radialGradient id="redHaze" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff2a1f" stop-opacity=".35"/><stop offset="1" stop-color="#ff2a1f" stop-opacity="0"/></radialGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="smoke" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".012 .02" numOctaves="4" seed="9"/><feColorMatrix values="0 0 0 0 .55  0 0 0 0 .58  0 0 0 0 .64  0 0 0 1.2 -.5"/><feGaussianBlur stdDeviation="2"/></filter>
+    <filter id="soft"><feGaussianBlur stdDeviation="6"/></filter>
+  </defs>`;
+  const bg = opts.plain ? '' : `
+    <g data-depth=".1"><rect x="-40" y="-40" width="380" height="600" fill="url(#bg)"/></g>
+    <g data-depth=".25"><rect class="fog" x="-60" y="-20" width="420" height="560" filter="url(#smoke)" opacity=".55"/></g>
+    <g data-depth=".45"><ellipse cx="150" cy="230" rx="120" ry="170" fill="url(#redHaze)"/></g>`;
+  const floor = opts.plain ? '' : `<ellipse cx="150" cy="503" rx="96" ry="9" fill="#000" opacity=".6" filter="url(#soft)"/>`;
+  const fore = opts.plain ? '' : `<g data-depth="1.2"><rect class="fog f2" x="-60" y="380" width="420" height="160" filter="url(#smoke)" opacity=".35"/></g>`;
+  return `<svg viewBox="${viewBox}" preserveAspectRatio="xMidYMid ${opts.meet ? 'meet' : 'slice'}" role="img" aria-label="Ultron">${defs}${bg}<g data-depth=".8">${floor}${figure()}</g>${fore}</svg>`;
+}
+
+const $ = (id) => document.getElementById(id);
+$('full').innerHTML = scene('full', '0 0 300 520');
+$('bust').innerHTML = scene('bust', '70 10 160 160');
+$('t1').innerHTML = scene('t1', '10 0 280 520', { plain: true, meet: true });
+$('t2').innerHTML = scene('t2', '90 14 120 150', { plain: true, meet: true });
+$('t3').innerHTML = scene('t3', '10 0 280 520', { plain: true, meet: true });
+
+// pointer parallax on the two big stages
+for (const host of [$('full'), $('bust')]) {
+  const layers = [...host.querySelectorAll('[data-depth]')];
+  let target = [0, 0], cur = [0, 0], over = false;
+  host.addEventListener('pointermove', (e) => { const r = host.getBoundingClientRect(); target = [(e.clientX - r.left) / r.width - .5, (e.clientY - r.top) / r.height - .5]; over = true; });
+  host.addEventListener('pointerleave', () => { over = false; });
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const tick = (t) => {
+    const tg = over ? target : [Math.sin(t / 2600) * .25, Math.sin(t / 3400) * .1];
+    cur = [cur[0] + (tg[0] - cur[0]) * .06, cur[1] + (tg[1] - cur[1]) * .06];
+    for (const g of layers) { const d = +g.dataset.depth; g.setAttribute('transform', `translate(${(-cur[0] * 22 * d).toFixed(2)} ${(-cur[1] * 12 * d).toFixed(2)})`); }
+    if (!reduce) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>

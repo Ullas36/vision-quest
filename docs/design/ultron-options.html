@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ultron: five design directions</title>
+<style>
+  :root { --ink: #e9e6e3; --muted: #a39d98; --line: #2e2a2b; --bg: #141112; --card: #1c1819; --red: #ff3b2f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 "Segoe UI", system-ui, sans-serif; }
+  header { max-width: 1240px; margin: 0 auto; padding: 32px 24px 8px; }
+  h1 { font-size: 28px; margin: 0 0 6px; letter-spacing: -0.01em; }
+  header p { margin: 0; color: var(--muted); max-width: 70ch; }
+  main { max-width: 1240px; margin: 0 auto; padding: 20px 24px 48px; display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+  .stage { position: relative; aspect-ratio: 4 / 5; overflow: hidden; }
+  .stage svg, .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .meta { padding: 14px 16px 16px; display: grid; grid-template-columns: 1fr auto; gap: 4px 14px; align-items: start; }
+  .meta h2 { margin: 0; font-size: 17px; }
+  .meta h2 span { color: var(--red); margin-right: 6px; }
+  .meta p { margin: 0; color: var(--muted); font-size: 13.5px; grid-column: 1; }
+  .thumb { grid-row: 1 / span 2; grid-column: 2; width: 74px; height: 92px; border-radius: 8px; background: linear-gradient(#171a36, #20244a); border: 1px solid #3a3f6a; position: relative; overflow: hidden; }
+  .thumb > * { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); }
+  .thumb-label { grid-column: 2; font-size: 11px; color: var(--muted); text-align: center; }
+  .note { position: absolute; inset: auto 0 10px 0; text-align: center; font-size: 12px; color: #fff9; pointer-events: none; }
+  .pixel canvas { image-rendering: pixelated; }
+
+  /* A: comic */
+  .a .eyes, .a .mouth { animation: aGlow 2.4s ease-in-out infinite; }
+  .a .head { transform-origin: 100px 190px; animation: aTilt 7s ease-in-out infinite; }
+  .a .rays { transform-origin: 100px 110px; animation: spin 60s linear infinite; }
+  .a .core { animation: aGlow 1.6s ease-in-out infinite; }
+  @keyframes aGlow { 0%,100% { filter: drop-shadow(0 0 2px #ff3b2f); } 50% { filter: drop-shadow(0 0 7px #ff6a3d) brightness(1.25); } }
+  @keyframes aTilt { 0%,100% { transform: rotate(-2deg); } 45% { transform: rotate(2.5deg); } 50% { transform: rotate(2deg) translateX(1px); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* D: painted */
+  .d .smoke { animation: drift 14s ease-in-out infinite alternate; }
+  .d .smoke.s2 { animation-duration: 19s; animation-direction: alternate-reverse; }
+  .d .bloom { animation: flicker 3.2s steps(1) infinite, breathe 2.6s ease-in-out infinite; }
+  .d .figure { transform-origin: 100px 260px; animation: breatheFig 6s ease-in-out infinite; }
+  @keyframes drift { from { transform: translate(-12px, 4px); } to { transform: translate(14px, -8px); } }
+  @keyframes breathe { 0%,100% { opacity: 0.75; } 50% { opacity: 1; } }
+  @keyframes flicker { 0%, 61%, 64%, 100% { filter: none; } 62% { filter: brightness(0.5); } }
+  @keyframes breatheFig { 0%,100% { transform: scale(1); } 50% { transform: scale(1.008) translateY(-1px); } }
+
+  /* embers shared */
+  .ember { animation: rise linear infinite; }
+  @keyframes rise { from { transform: translate(0, 0); opacity: 0; } 15% { opacity: 1; } to { transform: translate(var(--dx, 10px), -170px); opacity: 0; } }
+
+  /* E: layered */
+  .e .eyes-glow { animation: breathe 2.2s ease-in-out infinite; }
+  .e .sentry-eyes { animation: breathe 3s ease-in-out infinite; }
+
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
+</style>
+<script type="importmap">{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/" } }</script>
+</head>
+<body>
+<header>
+  <h1>Ultron: five design directions</h1>
+  <p>The same character drawn five ways: a chrome skull with a crest, angry red eyes and a jagged grin. Each one is animated, and the small tile shows it at the size it would appear in the Lab. Pick one, or mix them, for example the painted look with layered parallax.</p>
+</header>
+<main>
+  <section class="card a">
+    <div class="stage" id="stage-a"></div>
+    <div class="meta">
+      <h2><span>A</span>Flat comic vector</h2>
+      <div class="thumb" id="thumb-a"></div>
+      <p>Bold ink outlines, flat chrome planes, halftone and burst rays like a comic panel. The lightest option, and the easiest to apply to all eight characters.</p>
+      <div class="thumb-label">Lab size</div>
+    </div>
+  </section>
+
+  <section class="card b">
+    <div class="stage" id="stage-b" style="background: radial-gradient(circle at 50% 40%, #3a1016, #0b0709 70%)"><div class="note" id="note-b">Drag to turn him</div></div>
+    <div class="meta">
+      <h2><span>B</span>3D chrome object</h2>
+      <div class="thumb" id="thumb-b"></div>
+      <p>A real-time faceted chrome model with reflections and red light spill. Drag to rotate. The most "object-like", but needs three.js (about 600 KB) bundled into the extension.</p>
+      <div class="thumb-label">Lab size</div>
+    </div>
+  </section>
+
+  <section class="card pixel">
+    <div class="stage" id="stage-c" style="background:#0d0608"></div>
+    <div class="meta">
+      <h2><span>C</span>Pixel sprite</h2>
+      <div class="thumb" id="thumb-c"></div>
+      <p>A 32 × 36 sprite with idle bob, eye scan and blinks, like a game boss. Crisp at any size and tiny to ship; the rest of the team would need pixel versions to match.</p>
+      <div class="thumb-label">Lab size</div>
+    </div>
+  </section>
+
+  <section class="card d">
+    <div class="stage" id="stage-d"></div>
+    <div class="meta">
+      <h2><span>D</span>Painted portrait</h2>
+      <div class="thumb" id="thumb-d"></div>
+      <p>Brushy edges, banded chrome, red rim light, smoke and embers, like a cover painting. The richest look; heavy filters cost GPU time in a sidebar, so the Lab would use a lighter cut.</p>
+      <div class="thumb-label">Lab size</div>
+    </div>
+  </section>
+
+  <section class="card e">
+    <div class="stage" id="stage-e"></div>
+    <div class="meta">
+      <h2><span>E</span>Layered 2.5D parallax</h2>
+      <div class="thumb" id="thumb-e"></div>
+      <p>Flat layers at different depths: sky, ruined city, a sentry army, Ultron, rubble and embers. Move your pointer over it. Feels 3D without WebGL.</p>
+      <div class="thumb-label">Lab size</div>
+    </div>
+  </section>
+</main>
+
+<script>
+// ---------- shared geometry (viewBox 0 0 200 260), left side + mirror ----------
+const mir = (pts) => pts.map(([x, y]) => [200 - x, y]);
+const pts = (p) => p.map((q) => q.join(',')).join(' ');
+const poly = (p, a = '') => `<polygon points="${pts(p)}" ${a}/>`;
+
+const HEAD = 'M100 16 C130 18 152 38 156 70 L157 104 C157 128 147 146 133 160 L118 177 C112 183 106 186 100 186 C94 186 88 183 82 177 L67 160 C53 146 43 128 43 104 L44 70 C48 38 70 18 100 16 Z';
+const CREST = [[100, 6], [110, 22], [107, 96], [100, 105], [93, 96], [90, 22]];
+const TEMPLE = [[47, 62], [70, 32], [80, 38], [62, 94], [48, 92]];
+const FIN = [[46, 76], [26, 90], [30, 128], [48, 120]];
+const BROW = [[50, 89], [98, 103], [98, 113], [49, 101]];
+const EYE = [[57, 105], [95, 116], [90, 126], [61, 118]];
+const CHEEK = [[47, 121], [80, 135], [86, 163], [67, 158], [52, 141]];
+const MOUTH = 'M72 147 Q100 162 128 147 L122 161 Q100 174 78 161 Z';
+const TEETH = 'M86 153 V167 M93 156 V170 M100 157 V171 M107 156 V170 M114 153 V167';
+const CHIN = [[88, 175], [112, 175], [106, 187], [94, 187]];
+const SHOULDERS = 'M14 262 L26 224 L80 204 L120 204 L174 224 L186 262 Z';
+const PAD = [[14, 244], [27, 218], [74, 203], [78, 230], [40, 250]];
+const CHEST = [[62, 224], [95, 214], [95, 258], [66, 260]];
+
+function ultron(o) {
+  const s = o.stroke || '';
+  return `
+  <g class="body">
+    <path d="${SHOULDERS}" fill="${o.body}" ${s}/>
+    ${poly(CHEST, `fill="${o.chestL}" ${s}`)}${poly(mir(CHEST), `fill="${o.chestR}" ${s}`)}
+    ${poly(PAD, `fill="${o.padL}" ${s}`)}${poly(mir(PAD), `fill="${o.padR}" ${s}`)}
+    <rect x="82" y="180" width="36" height="30" fill="${o.neck}" ${s}/>
+    <path d="M90 186 V208 M100 186 V208 M110 186 V208" stroke="${o.cable}" stroke-width="3.5" stroke-linecap="round"/>
+    <circle class="core" cx="100" cy="236" r="10" fill="${o.core}" ${s}/>
+    <circle cx="100" cy="236" r="4" fill="${o.coreHot}"/>
+  </g>
+  <g class="head">
+    ${poly(FIN, `fill="${o.finL}" ${s}`)}${poly(mir(FIN), `fill="${o.finR}" ${s}`)}
+    <path d="${HEAD}" fill="${o.skull}" ${s}/>
+    ${poly(TEMPLE, `fill="${o.templeL}"`)}${poly(mir(TEMPLE), `fill="${o.templeR}"`)}
+    ${poly(CHEEK, `fill="${o.cheekL}" ${s}`)}${poly(mir(CHEEK), `fill="${o.cheekR}" ${s}`)}
+    ${poly(CREST, `fill="${o.crest}" ${s}`)}
+    <path d="M100 8 L100 103" stroke="${o.crestLine}" stroke-width="1.5"/>
+    ${poly(BROW, `fill="${o.brow}" ${s}`)}${poly(mir(BROW), `fill="${o.brow}" ${s}`)}
+    <g class="eyes">${poly(EYE, `fill="${o.eye}" ${s}`)}${poly(mir(EYE), `fill="${o.eye}" ${s}`)}
+      ${poly([[64, 110], [84, 116], [82, 119], [66, 114]], `fill="${o.eyeHot}"`)}${poly(mir([[64, 110], [84, 116], [82, 119], [66, 114]]), `fill="${o.eyeHot}"`)}</g>
+    <path class="mouth" d="${MOUTH}" fill="${o.mouth}" ${s}/>
+    <path d="${TEETH}" stroke="${o.teeth}" stroke-width="3" stroke-linecap="round"/>
+    ${poly(CHIN, `fill="${o.chin}" ${s}`)}
+  </g>`;
+}
+
+// ---------- A: flat comic ----------
+function buildA() {
+  const rays = Array.from({ length: 18 }, (_, i) => {
+    const a = (i / 18) * Math.PI * 2, b = a + Math.PI / 36;
+    const R = 260;
+    return `<polygon points="100,110 ${100 + R * Math.cos(a)},${110 + R * Math.sin(a)} ${100 + R * Math.cos(b)},${110 + R * Math.sin(b)}" fill="#b5101d"/>`;
+  }).join('');
+  return `<svg viewBox="0 0 200 250" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <pattern id="aDots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.7" fill="#6e0710"/></pattern>
+      <radialGradient id="aFade" cx="0.5" cy="0.42" r="0.6"><stop offset="0.35" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></radialGradient>
+      <mask id="aMask"><rect width="200" height="260" fill="url(#aFade)"/></mask>
+    </defs>
+    <rect width="200" height="260" fill="#d7192a"/>
+    <g class="rays">${rays}</g>
+    <rect width="200" height="260" fill="url(#aDots)" mask="url(#aMask)"/>
+    <g transform="translate(0 -6)">${ultron({
+      stroke: 'stroke="#101216" stroke-width="2.6" stroke-linejoin="round"',
+      skull: '#c3c8d1', templeL: '#eef1f5', templeR: '#8a909d', cheekL: '#9ba1ad', cheekR: '#666c79',
+      crest: '#f6f8fb', crestLine: '#9aa0ab', brow: '#23262e', finL: '#a8aeb9', finR: '#666c79',
+      eye: '#ff3b2f', eyeHot: '#fff1c9', mouth: '#ff3b2f', teeth: '#15171c', chin: '#7d8390',
+      body: '#8f95a1', chestL: '#c9ced6', chestR: '#6f7582', padL: '#d6dbe2', padR: '#737986',
+      neck: '#353a44', cable: '#17191f', core: '#ff3b2f', coreHot: '#fff1c9',
+    })}</g>
+  </svg>`;
+}
+
+// ---------- D: painted ----------
+function buildD() {
+  const embers = Array.from({ length: 16 }, (_, i) => {
+    const x = 20 + ((i * 37) % 160), y = 200 + ((i * 53) % 60), d = 4 + (i % 5) * 1.3, dl = (i * 0.7) % 6;
+    return `<circle class="ember" cx="${x}" cy="${y}" r="${0.8 + (i % 3) * 0.5}" fill="#ffb347" style="animation-duration:${d}s;animation-delay:-${dl}s;--dx:${(i % 2 ? 1 : -1) * (6 + i)}px"/>`;
+  }).join('');
+  return `<svg viewBox="0 0 200 250" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <radialGradient id="dBg" cx="0.62" cy="0.38" r="0.8"><stop offset="0" stop-color="#ff7b2e"/><stop offset="0.28" stop-color="#c2191c"/><stop offset="0.62" stop-color="#3d070c"/><stop offset="1" stop-color="#0b0306"/></radialGradient>
+      <linearGradient id="dChrome" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbfcfe"/><stop offset="0.22" stop-color="#c9cfd8"/><stop offset="0.45" stop-color="#6b7280"/><stop offset="0.58" stop-color="#262a32"/><stop offset="0.78" stop-color="#b2b8c3"/><stop offset="1" stop-color="#e9ecf1"/></linearGradient>
+      <linearGradient id="dChromeV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f9"/><stop offset="0.5" stop-color="#8a919e"/><stop offset="1" stop-color="#2a2e36"/></linearGradient>
+      <linearGradient id="dDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7d8390"/><stop offset="1" stop-color="#1c1f25"/></linearGradient>
+      <linearGradient id="dWarm" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a5c"/><stop offset="0.4" stop-color="#9b4a4a"/><stop offset="1" stop-color="#2a2e36"/></linearGradient>
+      <radialGradient id="dEye" cx="0.5" cy="0.5" r="0.6"><stop offset="0" stop-color="#fff4d6"/><stop offset="0.35" stop-color="#ff5a36"/><stop offset="1" stop-color="#b3000c"/></radialGradient>
+      <filter id="dPaint" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5"/></filter>
+      <filter id="dBlur"><feGaussianBlur stdDeviation="7"/></filter>
+      <filter id="dSoft"><feGaussianBlur stdDeviation="2.4"/></filter>
+      <filter id="dSmoke" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="4" seed="3"><animate attributeName="baseFrequency" dur="18s" values="0.018;0.024;0.018" repeatCount="indefinite"/></feTurbulence><feColorMatrix values="0 0 0 0 0.05  0 0 0 0 0.02  0 0 0 0 0.03  0 0 0 1.4 -0.45"/><feGaussianBlur stdDeviation="1.5"/></filter>
+      <filter id="dGrain"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="2"/><feColorMatrix values="0 0 0 0 0.5  0 0 0 0 0.45  0 0 0 0 0.4  0 0 0 0.55 0"/></filter>
+    </defs>
+    <rect width="200" height="260" fill="url(#dBg)"/>
+    <rect class="smoke" x="-30" y="-10" width="260" height="280" filter="url(#dSmoke)"/>
+    <rect class="smoke s2" x="-30" y="80" width="260" height="200" filter="url(#dSmoke)" opacity="0.7"/>
+    <g class="figure" filter="url(#dPaint)" transform="translate(0 -6)">
+      <path d="${HEAD}" transform="translate(4 -1)" fill="none" stroke="#ff4a24" stroke-width="7" filter="url(#dSoft)" opacity="0.9"/>
+      ${ultron({
+        stroke: 'stroke="#140a0d" stroke-width="1.4" stroke-linejoin="round"',
+        skull: 'url(#dChrome)', templeL: '#f5f7fa', templeR: 'rgba(255,110,80,0.28)', cheekL: 'url(#dChromeV)', cheekR: 'url(#dWarm)',
+        crest: 'url(#dChromeV)', crestLine: '#ffffff', brow: '#16181d', finL: 'url(#dChromeV)', finR: 'url(#dWarm)',
+        eye: 'url(#dEye)', eyeHot: '#fff6dd', mouth: 'url(#dEye)', teeth: '#1a0c0e', chin: 'url(#dDark)',
+        body: 'url(#dDark)', chestL: 'url(#dChrome)', chestR: 'url(#dWarm)', padL: 'url(#dChromeV)', padR: 'url(#dWarm)',
+        neck: '#2a2d34', cable: '#121318', core: 'url(#dEye)', coreHot: '#fff6dd',
+      })}
+      <path d="M62 44 C70 34 82 27 92 25" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity="0.85" fill="none"/>
+      <path d="M52 70 L58 56" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
+      <path d="M150 74 L154 100 M146 132 L136 152" stroke="#ff9a6a" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+    </g>
+    <g class="bloom" transform="translate(0 -6)">
+      ${poly(EYE, 'fill="#ff3b2f" filter="url(#dBlur)" opacity="0.9"')}${poly(mir(EYE), 'fill="#ff3b2f" filter="url(#dBlur)" opacity="0.9"')}
+      <path d="${MOUTH}" fill="#ff3b2f" filter="url(#dBlur)" opacity="0.7"/>
+      <circle cx="100" cy="236" r="12" fill="#ff3b2f" filter="url(#dBlur)"/>
+    </g>
+    ${embers}
+    <rect width="200" height="260" filter="url(#dGrain)" opacity="0.35" style="mix-blend-mode:overlay"/>
+  </svg>`;
+}
+
+// ---------- E: layered parallax ----------
+function sentry(x, y, s) {
+  return `<g transform="translate(${x} ${y}) scale(${s})"><path d="${HEAD}" fill="#3b1117"/><path d="${SHOULDERS}" fill="#3b1117"/>
+    <g class="sentry-eyes">${poly(EYE, 'fill="#ff3b2f"')}${poly(mir(EYE), 'fill="#ff3b2f"')}</g></g>`;
+}
+function buildE() {
+  const sentries = [[10, 104, 0.22], [42, 112, 0.18], [70, 100, 0.2], [130, 102, 0.2], [156, 98, 0.24], [186, 110, 0.19], [26, 124, 0.3], [172, 124, 0.3]]
+    .map(([x, y, s]) => sentry(x - 100 * s, y, s)).join('');
+  const embers = Array.from({ length: 14 }, (_, i) => {
+    const x = 10 + ((i * 41) % 180), y = 230 + ((i * 29) % 30), d = 5 + (i % 4) * 1.5, dl = (i * 0.9) % 7;
+    return `<circle class="ember" cx="${x}" cy="${y}" r="${0.9 + (i % 3) * 0.6}" fill="#ff8a3d" style="animation-duration:${d}s;animation-delay:-${dl}s;--dx:${(i % 2 ? 1 : -1) * (8 + i)}px"/>`;
+  }).join('');
+  return `<svg viewBox="0 0 200 250" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="eSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#07040a"/><stop offset="0.55" stop-color="#3b0a12"/><stop offset="0.8" stop-color="#8e1a1a"/><stop offset="1" stop-color="#2a070b"/></linearGradient>
+      <linearGradient id="eChrome" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0" stop-color="#eef1f5"/><stop offset="0.5" stop-color="#9aa1ad"/><stop offset="1" stop-color="#3a3f49"/></linearGradient>
+      <linearGradient id="eWarm" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a52"/><stop offset="0.5" stop-color="#6d3a3e"/><stop offset="1" stop-color="#25282f"/></linearGradient>
+      <linearGradient id="eFog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8e1a1a" stop-opacity="0"/><stop offset="0.5" stop-color="#b3241f" stop-opacity="0.55"/><stop offset="1" stop-color="#8e1a1a" stop-opacity="0"/></linearGradient>
+      <filter id="eBlur"><feGaussianBlur stdDeviation="10"/></filter>
+      <filter id="eGlow"><feGaussianBlur stdDeviation="3"/></filter>
+    </defs>
+    <g data-depth="0.05"><rect x="-20" y="-20" width="240" height="300" fill="url(#eSky)"/><circle cx="148" cy="70" r="34" fill="#d8361f" opacity="0.85"/><circle cx="148" cy="70" r="52" fill="#ff5a2a" opacity="0.18" filter="url(#eBlur)"/></g>
+    <g data-depth="0.15"><path d="M-20 170 L-20 120 L4 120 L4 98 L16 98 L16 110 L30 110 L30 84 L36 78 L42 84 L42 126 L58 126 L58 104 L70 92 L76 100 L76 130 L96 130 L96 112 L108 112 L108 136 L124 136 L124 96 L132 88 L140 96 L140 122 L156 122 L156 106 L170 106 L170 128 L186 128 L186 100 L196 92 L200 100 L220 100 L220 170 Z" fill="#1d0a0f"/></g>
+    <g data-depth="0.3">${sentries}</g>
+    <g data-depth="0.4"><rect x="-20" y="138" width="240" height="40" fill="url(#eFog)"/></g>
+    <g data-depth="0.55"><circle cx="100" cy="150" r="62" fill="#ff2a1f" opacity="0.35" filter="url(#eBlur)"/></g>
+    <g data-depth="0.7"><g transform="translate(22 58) scale(0.78)">${ultron({
+      stroke: 'stroke="#0d0e12" stroke-width="1.6" stroke-linejoin="round"',
+      skull: 'url(#eChrome)', templeL: '#f6f8fb', templeR: 'url(#eWarm)', cheekL: '#a8aeb9', cheekR: 'url(#eWarm)',
+      crest: '#f4f6f9', crestLine: '#aab0ba', brow: '#17191e', finL: '#b8bec8', finR: 'url(#eWarm)',
+      eye: '#ff3b2f', eyeHot: '#fff1c9', mouth: '#ff3b2f', teeth: '#141519', chin: '#6f7582',
+      body: '#5e6470', chestL: 'url(#eChrome)', chestR: 'url(#eWarm)', padL: 'url(#eChrome)', padR: 'url(#eWarm)',
+      neck: '#2c3038', cable: '#14161b', core: '#ff3b2f', coreHot: '#fff1c9',
+    })}</g></g>
+    <g data-depth="0.75" class="eyes-glow"><g transform="translate(22 58) scale(0.78)">${poly(EYE, 'fill="#ff3b2f" filter="url(#eGlow)"')}${poly(mir(EYE), 'fill="#ff3b2f" filter="url(#eGlow)"')}<circle cx="100" cy="236" r="9" fill="#ff3b2f" filter="url(#eGlow)"/></g></g>
+    <g data-depth="1.1"><path d="M-30 280 L-30 236 L10 226 L28 240 L52 232 L60 262 Z M140 270 L150 238 L176 230 L196 242 L232 236 L232 280 Z" fill="#0a0507"/><path d="M14 230 L22 222 L30 232 Z M168 234 L178 226 L184 236 Z" fill="#2a0f13"/></g>
+    <g data-depth="1.3">${embers}</g>
+  </svg>`;
+}
+
+// ---------- C: pixel ----------
+const LEFT = [
+  '...............K', '..............KW', '..........KKKKDW', '........KKLLLLDW', '.......KLLLLLLDW', '......KMLLLLLLDW',
+  '.....KMMLLLLLLDW', '.....KMMMLLLLLDW', '....KMMMMLLLLLDW', '....KMMMMMLLLLDW', '...KKMMMMMMLLLDW', '..KDKMMMMMMMLLDW',
+  '..KDKKKMMMMMMLDW', '..KDKRRKKKKMMLDW', '..KDKYRRRRKKKKDW', '..KDKrRRRRRRKDDW', '..KDKKrrrrKKKMDW', '..KDKDDKKKMMMMDW',
+  '...KKDDDMMMMMLDW', '....KDDDMMMMMLDW', '....KDDDDMMMMLLL', '....KKDDDMMMMMLL', '.....KDDDDKKKKKK', '.....KDDDKRRRRRR',
+  '.....KDDDKRKRKRK', '.....KKDDDKrrrrr', '......KDDDDKKKKK', '......KKDDMMMMLL', '.......KKDDMMMLL', '.........KKKKKKK',
+  '...........KDDMM', '...........KDMDK', '...KKKKKKKKKDDMM', '.KKLLLLMMMMKKDMR', 'KLLLLMMMMMMMKDRY', 'KLLLMMMMMMMMKDRR',
+];
+const SHADE = { L: 'M', M: 'D', W: 'W' };
+const SPRITE = LEFT.map((row) => {
+  const l = row.padEnd(16, '.').slice(0, 16);
+  const r = l.split('').reverse().map((c, i) => (i >= 1 && SHADE[c] && c !== 'W' ? SHADE[c] : c)).join('');
+  return l + r;
+});
+const PAL = { K: '#0f1116', D: '#4b515d', M: '#8d94a2', L: '#c9ced8', W: '#f4f6fa', r: '#8f0d12' };
+
+function pixelRenderer(canvas, scale, withBg) {
+  const W = 48, H = 52;
+  canvas.width = W * scale; canvas.height = H * scale;
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  const stars = Array.from({ length: 26 }, (_, i) => [(i * 17) % W, (i * 29) % 30, i % 3]);
+  return (t) => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const px = (x, y, c) => { ctx.fillStyle = c; ctx.fillRect(x * scale, y * scale, scale, scale); };
+    if (withBg) {
+      for (let y = 0; y < H; y++) { const g = Math.max(0, y - 20) / 32; ctx.fillStyle = `rgb(${13 + g * 70 | 0},${6 + g * 8 | 0},${8 + g * 10 | 0})`; ctx.fillRect(0, y * scale, canvas.width, scale); }
+      for (const [x, y, k] of stars) if ((Math.floor(t / 400) + k) % 3) px(x, y, k ? '#2e1418' : '#5a2a30');
+      for (let x = 0; x < W; x++) px(x, 50 + (x % 7 === 0 ? -1 : 0), '#1a0a0d');
+    }
+    const bob = Math.floor(t / 500) % 2;
+    const blink = (t % 4200) < 130;
+    const scan = (t % 4200) > 3300 && (t % 4200) < 3700;
+    const pulse = 0.5 + 0.5 * Math.sin(t / 260);
+    const red = `rgb(255,${40 + pulse * 40 | 0},${30 + pulse * 20 | 0})`;
+    const hot = scan ? '#ffffff' : `rgb(255,${200 + pulse * 40 | 0},${170 + pulse * 40 | 0})`;
+    const ox = 8, oy = 10 + bob;
+    // aura
+    if (withBg) for (let y = 0; y < 36; y++) for (let x = 0; x < 32; x++) {
+      if (SPRITE[y][x] === '.') {
+        const near = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => (SPRITE[y + dy] || '')[x + dx] && SPRITE[y + dy][x + dx] !== '.');
+        if (near) px(ox + x, oy + y, `rgba(255,59,47,${0.18 + pulse * 0.22})`);
+      }
+    }
+    for (let y = 0; y < 36; y++) for (let x = 0; x < 32; x++) {
+      let c = SPRITE[y][x];
+      if (c === '.') continue;
+      const isEye = y >= 13 && y <= 16;
+      if (blink && isEye && (c === 'R' || c === 'Y' || c === 'r')) c = 'K';
+      const col = c === 'R' ? red : c === 'Y' ? hot : PAL[c];
+      px(ox + x, oy + y, col);
+    }
+    if (scan) { // eye beams sweep
+      const k = ((t % 4200) - 3300) / 400;
+      for (let i = 0; i < 9; i++) { px(ox + 4 - i, oy + 14 + Math.round(i * k * 0.6), 'rgba(255,80,60,0.8)'); px(ox + 27 + i, oy + 14 + Math.round(i * k * 0.6), 'rgba(255,80,60,0.8)'); }
+    }
+  };
+}
+
+// ---------- mount ----------
+const $ = (id) => document.getElementById(id);
+$('stage-a').innerHTML = buildA(); $('thumb-a').innerHTML = buildA();
+$('stage-d').innerHTML = buildD(); $('thumb-d').innerHTML = buildD();
+$('stage-e').innerHTML = buildE(); $('thumb-e').innerHTML = buildE();
+
+const cMain = document.createElement('canvas'); $('stage-c').appendChild(cMain);
+const cThumb = document.createElement('canvas'); $('thumb-c').appendChild(cThumb);
+cMain.style.imageRendering = cThumb.style.imageRendering = 'pixelated';
+const drawMain = pixelRenderer(cMain, 8, true), drawThumb = pixelRenderer(cThumb, 2, false);
+
+// parallax
+const eLayers = [...$('stage-e').querySelectorAll('[data-depth]')], eThumb = [...$('thumb-e').querySelectorAll('[data-depth]')];
+let ptr = null;
+$('stage-e').addEventListener('pointermove', (ev) => { const r = ev.currentTarget.getBoundingClientRect(); ptr = [(ev.clientX - r.left) / r.width - 0.5, (ev.clientY - r.top) / r.height - 0.5]; });
+$('stage-e').addEventListener('pointerleave', () => { ptr = null; });
+let cur = [0, 0];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function frame(t) {
+  drawMain(t); drawThumb(t);
+  const target = ptr || [Math.sin(t / 2400) * 0.35, Math.sin(t / 3100) * 0.15];
+  cur = [cur[0] + (target[0] - cur[0]) * 0.06, cur[1] + (target[1] - cur[1]) * 0.06];
+  for (const set of [eLayers, eThumb]) for (const g of set) {
+    const d = +g.dataset.depth;
+    g.setAttribute('transform', `translate(${(-cur[0] * 26 * d).toFixed(2)} ${(-cur[1] * 14 * d).toFixed(2)})`);
+  }
+  if (!reduce) requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+
+<script type="module">
+// ---------- B: 3D chrome ----------
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+function build() {
+  const g = new THREE.Group();
+  const chrome = new THREE.MeshStandardMaterial({ color: 0xd9dee6, metalness: 0.85, roughness: 0.28, flatShading: true });
+  const chromeLight = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.8, roughness: 0.2, flatShading: true });
+  const chromeDark = new THREE.MeshStandardMaterial({ color: 0x8a909c, metalness: 0.85, roughness: 0.35, flatShading: true });
+  const black = new THREE.MeshStandardMaterial({ color: 0x0c0d10, metalness: 0.6, roughness: 0.5 });
+  const glow = new THREE.MeshStandardMaterial({ color: 0xff2a1f, emissive: 0xff2a1f, emissiveIntensity: 3 });
+
+  const head = new THREE.Group(); g.add(head);
+  const prof = [[0, -1.02], [0.3, -0.98], [0.5, -0.7], [0.66, -0.25], [0.74, 0.25], [0.7, 0.7], [0.5, 1.02], [0.22, 1.18], [0, 1.2]].map(([x, y]) => new THREE.Vector2(x, y));
+  const skull = new THREE.Mesh(new THREE.LatheGeometry(prof, 8), chrome); skull.scale.set(1, 1, 1.08); skull.rotation.y = Math.PI / 8; head.add(skull);
+
+  const fin = new THREE.Shape(); fin.moveTo(0.95, 0.55); fin.lineTo(0.55, 1.18); fin.lineTo(-0.15, 1.42); fin.lineTo(-0.75, 1.26); fin.lineTo(-0.95, 0.85); fin.lineTo(-0.2, 1.1); fin.lineTo(0.5, 0.95); fin.closePath();
+  const crest = new THREE.Mesh(new THREE.ExtrudeGeometry(fin, { depth: 0.26, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 1 }), chromeLight);
+  crest.rotation.y = -Math.PI / 2; crest.position.x = -0.13; head.add(crest);
+
+  const box = (w, h, d, m, x, y, z, rz = 0, ry = 0) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.rotation.set(0, ry, rz); head.add(b); return b; };
+  const eyes = [];
+  for (const s of [-1, 1]) {
+    box(0.5, 0.12, 0.3, black, 0.29 * s, 0.17, 0.62, 0.38 * s, 0.35 * s); // brow
+    eyes.push(box(0.36, 0.08, 0.08, glow, 0.28 * s, 0.03, 0.76, 0.3 * s, 0.35 * s));
+    box(0.34, 0.42, 0.22, chromeDark, 0.46 * s, -0.42, 0.42, 0.25 * s, 0.6 * s); // cheek
+    const ear = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, 0.16, 6), chromeDark); ear.rotation.z = Math.PI / 2; ear.position.set(0.74 * s, 0.05, -0.05); head.add(ear);
+    eyes.push(box(0.22, 0.05, 0.05, glow, 0.2 * s, -0.6, 0.6, -0.35 * s, 0.25 * s)); // grin corner
+  }
+  eyes.push(box(0.26, 0.07, 0.05, glow, 0, -0.66, 0.64));
+  for (let i = -2; i <= 2; i++) box(0.025, 0.12, 0.07, black, i * 0.075, -0.64, 0.66);
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.3, 0.5, 6), chromeDark); neck.position.y = -1.2; g.add(neck);
+  const torso = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 0.8, 0.7, 6, 1), chrome); torso.scale.z = 0.55; torso.position.y = -1.72; torso.material = chrome; g.add(torso);
+  for (const s of [-1, 1]) { const pad = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.3, 0.7), chromeLight); pad.position.set(0.95 * s, -1.45, 0); pad.rotation.z = -0.35 * s; g.add(pad); }
+  const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.13, 0), glow); core.position.set(0, -1.62, 0.5); g.add(core); eyes.push(core);
+  const light = new THREE.PointLight(0xff3020, 1, 2.5); light.position.set(0, -0.2, 1.7); g.add(light);
+  return { g, head, eyes, light };
+}
+
+function mount(host, size, interactive) {
+  const r = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  r.setPixelRatio(Math.min(devicePixelRatio, 2));
+  r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.35;
+  host.appendChild(r.domElement);
+  const scene = new THREE.Scene();
+  scene.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.add(new THREE.HemisphereLight(0xdfe6ff, 0x2a0a0c, 1.2)); const key = new THREE.DirectionalLight(0xdfe8ff, 2.2); key.position.set(-3, 3, 4); scene.add(key);
+  const rim = new THREE.DirectionalLight(0xff3a20, 4); rim.position.set(3, 1, -3); scene.add(rim);
+  const u = build(); u.g.position.y = 0.3; scene.add(u.g);
+  const cam = new THREE.PerspectiveCamera(32, 1, 0.1, 50); cam.position.set(0, 0.1, 7.2);
+  let ctl = null;
+  if (interactive) { ctl = new OrbitControls(cam, r.domElement); ctl.enableZoom = false; ctl.enablePan = false; ctl.enableDamping = true; ctl.target.set(0, -0.15, 0); }
+  else { cam.position.set(0, -0.1, 7.6); cam.lookAt(0, -0.2, 0); }
+  const resize = () => { const w = host.clientWidth, h = host.clientHeight; r.setSize(w, h, false); r.domElement.style.width = '100%'; r.domElement.style.height = '100%'; cam.aspect = w / h; cam.updateProjectionMatrix(); };
+  resize(); new ResizeObserver(resize).observe(host);
+  return (t) => {
+    const s = t / 1000;
+    u.g.rotation.y = Math.sin(s * 0.5) * 0.45; u.g.position.y = 0.3 + Math.sin(s * 1.3) * 0.04;
+    const p = 2.2 + Math.sin(s * 3.1) * 0.9 + (Math.sin(s * 17) > 0.97 ? -1.5 : 0);
+    for (const e of u.eyes) e.material.emissiveIntensity = p;
+    u.light.intensity = p * 0.5;
+    if (ctl) ctl.update();
+    r.render(scene, cam);
+  };
+}
+
+try {
+  const a = mount(document.getElementById('stage-b'), 0, true);
+  const b = mount(document.getElementById('thumb-b'), 0, false);
+  const loop = (t) => { a(t); b(t); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+} catch (e) {
+  document.getElementById('note-b').textContent = '3D could not start: ' + e.message;
+}
+</script>
+</body>
+</html>

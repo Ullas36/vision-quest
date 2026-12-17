@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vision Quest team, detailed 2D</title>
+<style>
+  :root { --ink: #e7e9ee; --muted: #9aa1ae; --line: #262a33; --bg: #0e1014; --card: #151820; --accent: #e5383b; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 "Segoe UI", system-ui, sans-serif; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 24px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  .lede { margin: 0 0 18px; color: var(--muted); max-width: 75ch; }
+
+  .lineup { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; margin-bottom: 22px; }
+  @media (max-width: 900px) { .lineup { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .pick { all: unset; cursor: pointer; display: block; border-radius: 10px; border: 1px solid var(--line); background: var(--card); overflow: hidden; }
+  .pick:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .pick[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .pick .stage { aspect-ratio: 300 / 520; }
+  .pick .nm { padding: 6px 8px 8px; font-size: 13px; font-weight: 600; }
+  .pick .rl { display: block; font-weight: 400; color: var(--muted); font-size: 11px; }
+
+  .grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 18px; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .stage { position: relative; aspect-ratio: 300 / 520; }
+  .stage.bust { aspect-ratio: 1 / 1; }
+  .stage svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .cap { padding: 10px 16px 14px; }
+  .cap h2 { margin: 0 0 2px; font-size: 15px; }
+  .cap p { margin: 0; color: var(--muted); font-size: 13px; }
+  .side { display: grid; gap: 18px; align-content: start; }
+  .lab { display: flex; gap: 14px; padding: 16px; flex-wrap: wrap; }
+  .tile { width: 84px; height: 108px; border-radius: 8px; background: linear-gradient(#171a36, #20244a); border: 1px solid #3a3f6a; position: relative; overflow: hidden; }
+  .tile svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .tl { font-size: 11px; color: var(--muted); text-align: center; margin-top: 4px; }
+  .notes { margin: 0; padding: 0 16px 14px 34px; color: var(--muted); font-size: 13px; }
+
+  /* shared motion */
+  .eyeglow { animation: pulse 2.6s ease-in-out infinite; }
+  .innerglow { animation: pulse 3.4s ease-in-out infinite; }
+  .flicker { animation: flick 5.5s steps(1) infinite; }
+  .fig { animation: sway 7s ease-in-out infinite; }
+  .head { animation: look 9s ease-in-out infinite; }
+  .handL { animation: flexL 4.6s ease-in-out infinite; }
+  .handR { animation: flexR 5.4s ease-in-out infinite; }
+  .fog { animation: drift 16s ease-in-out infinite alternate; }
+  .fog.f2 { animation-duration: 23s; animation-direction: alternate-reverse; }
+  .spark { animation: spark 2.2s ease-out infinite; }
+  .bob { animation: bob 5s ease-in-out infinite; }
+  .spin { animation: spin 14s linear infinite; }
+  .spin.rev { animation-direction: reverse; animation-duration: 20s; }
+  .scan { animation: scan 3.2s ease-in-out infinite; }
+  .blink { animation: blink 1.6s steps(1) infinite; }
+  .flutter { animation: flutter 6s ease-in-out infinite; }
+  .swing { animation: swing 6s ease-in-out infinite; }
+  .swing2 { animation: swing2 6s ease-in-out infinite; }
+  .grip { animation: grip 3s ease-in-out infinite; }
+  .grip2 { animation: grip2 3s ease-in-out infinite; }
+  .flow { animation: flow 2.4s linear infinite; }
+  @keyframes pulse { 0%,100% { opacity: .7; } 50% { opacity: 1; } }
+  @keyframes flick { 0%, 70%, 72%, 100% { opacity: 1; } 71% { opacity: .25; } }
+  @keyframes sway { 0%,100% { transform: rotate(-0.4deg); } 50% { transform: rotate(0.4deg) translateY(-1px); } }
+  @keyframes look { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-3deg); } 62% { transform: rotate(2deg); } }
+  @keyframes flexL { 0%,100% { transform: rotate(0); } 50% { transform: rotate(5deg); } }
+  @keyframes flexR { 0%,100% { transform: rotate(0); } 50% { transform: rotate(-4deg); } }
+  @keyframes drift { from { transform: translateX(-18px); } to { transform: translateX(18px); } }
+  @keyframes spark { 0% { opacity: 0; } 10% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px); } }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes scan { 0%,100% { transform: translateY(0); opacity: .2; } 50% { transform: translateY(var(--scan, 120px)); opacity: .8; } }
+  @keyframes blink { 0%, 60% { opacity: 1; } 61%, 100% { opacity: .2; } }
+  @keyframes flutter { 0%,100% { transform: skewX(0) scaleX(1); } 50% { transform: skewX(-2deg) scaleX(1.02); } }
+  @keyframes swing { 0%,100% { transform: rotate(0); } 50% { transform: rotate(-6deg); } }
+  @keyframes swing2 { 0%,100% { transform: rotate(0); } 50% { transform: rotate(9deg); } }
+  @keyframes grip { 0%,100% { transform: rotate(0); } 50% { transform: rotate(-12deg); } }
+  @keyframes grip2 { 0%,100% { transform: rotate(0); } 50% { transform: rotate(12deg); } }
+  @keyframes flow { to { stroke-dashoffset: -24; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>The team, detailed 2D</h1>
+  <p class="lede">All eight characters drawn at the same level of detail as Ultron, in one shared style: every plate and fold shaded on its own, light from the upper left and a rim light in each character's colour. Pick a character to see the full figure, a close-up and how it reads at Lab size. Move your pointer over a scene for depth.</p>
+  <div class="lineup" id="lineup"></div>
+  <div class="grid">
+    <section class="card"><div class="stage" id="full"></div>
+      <div class="cap"><h2 id="name"></h2><p id="desc"></p></div>
+      <ul class="notes" id="notes"></ul></section>
+    <div class="side">
+      <section class="card"><div class="stage bust" id="bust"></div>
+        <div class="cap"><h2>Close-up</h2><p id="bustcap"></p></div></section>
+      <section class="card"><div class="lab">
+          <div><div class="tile" id="t1"></div><div class="tl">Lab, full</div></div>
+          <div><div class="tile" id="t2"></div><div class="tl">Lab, close</div></div>
+        </div>
+        <div class="cap"><h2>At Lab size</h2><p>How the character reads in the sidebar.</p></div></section>
+    </div>
+  </div>
+</div>
+
+<script src="team/kit.js"></script>
+<script src="team/jarvis.js"></script>
+<script src="team/vision.js"></script>
+<script src="team/friday.js"></script>
+<script src="team/loki.js"></script>
+<script src="team/dum-e.js"></script>
+<script src="team/u.js"></script>
+<script src="team/edith.js"></script>
+<script src="team/ultron.js"></script>
+<script>
+  const ORDER = ['jarvis', 'vision', 'friday', 'loki', 'dum-e', 'u', 'edith', 'ultron'].filter((k) => VQArt.characters[k]);
+  const $ = (id) => document.getElementById(id);
+  let n = 0;
+  // every render gets its own id prefix so gradients never collide
+  const render = (key, viewBox, plain) => {
+    const ch = VQArt.characters[key];
+    const c = VQArt.ctx(`${key.replace(/\W/g, '')}${n++}_`, ch.palette);
+    c.name = ch.name;
+    return VQArt.scene(c, ch.draw(c), viewBox, plain);
+  };
+  const css = document.createElement('style');
+  css.textContent = ORDER.map((k) => VQArt.characters[k].css || '').join('\n');
+  document.head.append(css);
+
+  $('lineup').innerHTML = ORDER.map((k) => {
+    const ch = VQArt.characters[k];
+    return `<button class="pick" data-k="${k}" aria-pressed="false"><div class="stage" style="background:radial-gradient(circle at 50% 45%, ${ch.palette.haze}40, transparent 70%), linear-gradient(#141826, #0b0d14)">${render(k, ch.tileFull || '10 0 280 520', true)}</div><div class="nm">${ch.name}<span class="rl">${ch.role}</span></div></button>`;
+  }).join('');
+
+  function show(k) {
+    const ch = VQArt.characters[k];
+    $('name').textContent = `${ch.name}, ${ch.role}`;
+    $('desc').textContent = ch.desc || '';
+    $('notes').innerHTML = (ch.notes || []).map((t) => `<li>${t}</li>`).join('');
+    $('bustcap').textContent = ch.bustDesc || '';
+    $('full').innerHTML = render(k, '0 0 300 520');
+    $('bust').innerHTML = render(k, ch.bust);
+    $('t1').innerHTML = render(k, ch.tileFull || '10 0 280 520', true);
+    $('t2').innerHTML = render(k, ch.tileBust, true);
+    for (const t of [$('t1'), $('t2')]) t.style.background = `radial-gradient(circle at 50% 80%, ${ch.palette.haze}55, ${ch.palette.haze}0a 70%), linear-gradient(#171a36, #20244a)`;
+    for (const b of document.querySelectorAll('.pick')) b.setAttribute('aria-pressed', String(b.dataset.k === k));
+    for (const host of [$('full'), $('bust')]) VQArt.parallax(host);
+    history.replaceState(null, '', `#${k}`);
+  }
+  $('lineup').addEventListener('click', (e) => { const b = e.target.closest('.pick'); if (b) show(b.dataset.k); });
+  show(ORDER.includes(location.hash.slice(1)) ? location.hash.slice(1) : ORDER[0]);
+</script>
+</body>
+</html>
